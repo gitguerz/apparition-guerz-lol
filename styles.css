@@ -27,7 +27,7 @@ main:focus { outline: none; box-shadow: none; }                 /* the skip link
 .concept p { margin: 0; max-width: none; }                      /* one line */
 .top { display: flex; align-items: center; gap: 1.5rem; padding: .6rem clamp(1rem, 4vw, 3.5rem); border-bottom: 1px solid #3a2c1c; } /* header row with a thin rule */
 .brand { margin-right: auto; display: flex; align-items: center; gap: .6rem; font: 400 1.6rem/1 var(--display); color: var(--parch); text-decoration: none; white-space: nowrap; padding: .2rem 0; } /* crest and name */
-.brand img { width: 44px; height: 44px; }                       /* the small crest */
+.brand img { width: 92px; height: 92px; }                       /* the crest, big enough to read its lettering */
 .nav { display: flex; gap: 1.6rem; }                            /* section links */
 .nav a { padding: .6rem 0; text-decoration: none; letter-spacing: .03em; } /* roomy targets */
 .nav a:hover { color: var(--gold); text-decoration: underline; } /* gold on hover */
@@ -37,13 +37,13 @@ main:focus { outline: none; box-shadow: none; }                 /* the skip link
 .btn:active { translate: 0 2px; }                               /* a real press */
 
 /* ---------- hero: the press ---------- */
-.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; min-height: min(46rem, calc(100svh - 6.4rem)); padding: 1rem clamp(1rem, 4vw, 3.5rem) 1.5rem; background: var(--black); } /* plain black, like the crest's ground */
+.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; min-height: min(46rem, calc(100svh - 9.2rem)); padding: 1rem clamp(1rem, 4vw, 3.5rem) 1.5rem; background: var(--black); } /* plain black, like the crest's ground */
 .tagline { margin: 0 0 .9rem; font: 400 1.05rem/1 var(--display); letter-spacing: .32em; color: var(--gold); } /* the crest's own line, spaced the way the crest spaces it */
 .lede { margin-top: 1.1rem; color: #d9ccb2; }                   /* the intro, a touch quieter */
 .name-label { display: block; font-weight: 500; margin-bottom: .3rem; } /* the input's name */
 .name { width: min(100%, 22rem); min-height: 50px; padding: .4rem .8rem; border: 1px solid var(--gold); border-radius: 2px; background: var(--black); color: var(--parch); font: 400 1.5rem/1 var(--display); letter-spacing: .08em; text-transform: uppercase; } /* their text */
 .press { display: grid; justify-items: center; gap: .6rem; }    /* shirt and squeegee */
-.shirt { width: 100%; max-height: calc(100svh - 17rem); }       /* as big as the screen allows */
+.shirt { width: 100%; max-height: calc(100svh - 20rem); }       /* as big as the screen allows */
 .tee { fill: var(--tee); stroke: var(--copper); stroke-width: 3; stroke-linejoin: round; } /* the black tee */
 .ink2 text { fill: var(--gold); font: 400 34px var(--display); letter-spacing: 3px; } /* pass 2: their words in gold */
 .pull { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .3rem 1rem; width: 100%; max-width: 30rem; } /* squeegee row */
@@ -76,14 +76,14 @@ section:not(.hero) { padding: clamp(3rem, 7vw, 6rem) clamp(1rem, 6vw, 7rem); } /
 @media (max-width: 760px) {
   .top { gap: .6rem; padding-block: .4rem; }                    /* tight header */
   .brand { font-size: 1.3rem; }                                 /* smaller name */
-  .brand img { width: 36px; height: 36px; }                     /* smaller crest */
+  .brand img { width: 68px; height: 68px; }                     /* phones: still readable */
   .top .btn { padding-inline: .8rem; font-size: .95rem; }       /* slimmer phone button */
   .hero { grid-template-columns: minmax(0, 1fr); gap: .5rem; padding-top: .6rem; } /* stack */
   .words { display: contents; }                                 /* lets the press slot in under the headline */
   .tagline { order: 0; margin: 0; }                             /* tagline first */
   h1 { font-size: 2.4rem; order: 1; }                           /* then the headline */
   .press { order: 2; }                                          /* then the press */
-  .shirt { max-height: 32svh; }                                 /* leaves room for the squeegee */
+  .shirt { max-height: 29svh; }                                 /* leaves room for the squeegee */
   .name-label { order: 3; margin: .4rem 0 0; }                  /* then the name field */
   .name { order: 4; }                                           /* the field itself */
   .lede { order: 5; }                                           /* intro last */
