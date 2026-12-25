@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">                                                       <!-- text encoding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">         <!-- fit phones, zoom stays allowed -->
+  <title>Apparition Studios | Screen Printing and Custom Merch (draft by Guerz)</title> <!-- tab title and search headline -->
+  <meta name="description" content="Screen printing, custom and personalized merch, and art prints by Apparition Studios. Draft website by Guerz."> <!-- search snippet -->
+  <meta name="robots" content="noindex">                                       <!-- a draft: stays out of search until Matt says it's ready -->
+  <link rel="canonical" href="https://apparition.guerz.lol/">                  <!-- the one true address of this page -->
+  <meta property="og:title" content="Apparition Studios | Screen printing and custom merch"> <!-- link previews: headline -->
+  <meta property="og:description" content="Pull the squeegee and print your name on a shirt. Draft by Guerz."> <!-- link previews: blurb -->
+  <meta property="og:image" content="https://apparition.guerz.lol/images/og.jpg"> <!-- link previews: picture -->
+  <meta name="twitter:card" content="summary_large_image">                     <!-- big picture on X -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">                  <!-- warm up the font server -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>         <!-- and its file server -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Space+Grotesk:wght@400;600;700&display=swap"> <!-- a fat, inky display face and a plain grotesk -->
+  <link rel="stylesheet" href="styles.css?v=20261225a">                        <!-- all the styles, date-stamped -->
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>                             <!-- keyboard shortcut past the header -->
+  <aside class="concept" aria-label="About this draft"><p>Draft website for Apparition Studios by <a href="https://guerz.lol/websites.html">Guerz</a>. Not live yet.</p></aside> <!-- honest banner -->
+
+  <header class="top">
+    <a class="brand" href="#main">Apparition <span>Studios</span></a>          <!-- the shop's name -->
+    <nav class="nav" aria-label="Main">                                        <!-- page sections -->
+      <a href="#make">What we make</a>
+      <a href="#how">How it works</a>
+      <a href="#quote">Get a quote</a>
+    </nav>
+    <a class="btn btn-main" href="#quote">Get a quote</a>                       <!-- the one main action -->
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- HERO: pull a print. Each pass of the squeegee lays one color; the last one prints your name. -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="words">
+        <h1 id="hero-title">Your idea, pulled through the screen.</h1>      <!-- the promise -->
+        <p class="lede">Screen printing and custom merch. Bring your name, your band, your shop or your sketch, and Apparition Studios prints it.</p> <!-- what the shop does, from Matt's own words -->
+        <label class="name-label" for="name">What should we print?</label>  <!-- the personal part -->
+        <input id="name" class="name" type="text" maxlength="16" value="YOUR NAME" autocomplete="off"> <!-- their text, printed on the last pass -->
+      </div>
+      <div class="press">
+        <svg class="shirt" id="shirt" viewBox="0 0 400 420" role="img" aria-labelledby="shirt-desc"> <!-- the shirt on the press -->
+          <title id="shirt-desc">A shirt on a screen printing press. Three passes print a ghost and your text.</title>
+          <defs>
+            <clipPath id="c1"><rect id="r1" x="0" y="0" width="0" height="420"/></clipPath> <!-- how much of color 1 is printed -->
+            <clipPath id="c2"><rect id="r2" x="0" y="0" width="0" height="420"/></clipPath> <!-- color 2 -->
+            <clipPath id="c3"><rect id="r3" x="0" y="0" width="0" height="420"/></clipPath> <!-- color 3 -->
+          </defs>
+          <path class="tee" d="M130 30 Q200 70 270 30 L360 70 L392 150 L330 175 L322 145 L322 410 L78 410 L78 145 L70 175 L8 150 L40 70 Z"/> <!-- the blank tee -->
+          <g clip-path="url(#c1)" class="ink1"><path d="M200 112 C150 112 128 152 128 200 L128 300 L148 284 L168 304 L188 284 L200 300 L212 284 L232 304 L252 284 L272 300 L272 200 C272 152 250 112 200 112 Z"/></g> <!-- pass 1: the ghost's body -->
+          <g clip-path="url(#c2)" class="ink2"><ellipse cx="176" cy="196" rx="13" ry="18"/><ellipse cx="224" cy="196" rx="13" ry="18"/><path d="M186 236 Q200 252 214 236" fill="none" stroke-width="7" stroke-linecap="round"/><path d="M110 180 l-14 -8 M108 210 l-18 0 M290 180 l14 -8 M292 210 l18 0" stroke-width="7" stroke-linecap="round"/></g> <!-- pass 2: eyes, smile, spook lines -->
+          <g clip-path="url(#c3)" class="ink3"><text id="print" x="200" y="360" text-anchor="middle">YOUR NAME</text></g> <!-- pass 3: their words -->
+        </svg>
+        <div class="pull">
+          <label for="squeegee" id="pass-label">Pass 1 of 3: blue</label>    <!-- which screen is on -->
+          <input type="range" id="squeegee" min="0" max="100" value="0" aria-valuetext="Not pulled yet"> <!-- the squeegee: drag it, or use arrow keys -->
+          <button type="button" class="btn" id="auto">Pull it for me</button> <!-- always finishes the print -->
+        </div>
+        <p class="hint" id="hint" role="status">Drag the squeegee across to print the first color.</p> <!-- what to do next -->
+      </div>
+    </section>
+
+    <!-- WHAT WE MAKE -->
+    <section class="make" id="make" aria-labelledby="make-title">
+      <h2 id="make-title">What we make</h2>
+      <ul class="cards">
+        <li><h3>Custom merch</h3><p>Shirts and more for your band, crew, business or event, printed from your art or built with you.</p></li>
+        <li><h3>Personalized pieces</h3><p>One name, one date, one inside joke. Merch made for a person, not a crowd.</p></li>
+        <li><h3>Art prints</h3><p>Prints of Matt Truiano's illustrations, like "Sicily," his Art Nouveau Medusa, as an 11×14.</p></li>
+      </ul>
+    </section>
+
+    <!-- HOW IT WORKS: the parts that work on the best print shop sites, in plain words -->
+    <section class="how" id="how" aria-labelledby="how-title">
+      <h2 id="how-title">How it works</h2>
+      <ol class="steps">
+        <li><strong>Send your idea.</strong> A sketch, a logo, a photo or just a sentence. Vector files (AI, EPS, PDF, SVG) print cleanest, and a high-res PNG works too.</li>
+        <li><strong>Get a proof.</strong> You see the design, colors and placement before anything is printed. Nothing runs until you say yes.</li>
+        <li><strong>One screen per color.</strong> Each color gets its own stencil, so fewer colors means a simpler, cheaper print.</li>
+        <li><strong>Pick it up, wear it.</strong> Printed, cured and ready.</li>
+      </ol>
+    </section>
+
+    <!-- QUOTE: a form that opens the visitor's own email, so nothing is stored anywhere -->
+    <section class="quote" id="quote" aria-labelledby="quote-title">
+      <h2 id="quote-title">Get a quote</h2>
+      <p>Tell us what you're thinking. The form opens your email app with it filled in.</p>
+      <form id="quote-form" class="form">
+        <label for="q-what">What do you want printed on?</label>
+        <select id="q-what" name="what"><option>T-shirts</option><option>Sweatshirts or hoodies</option><option>Tote bags</option><option>Something else</option></select>
+        <label for="q-qty">About how many?</label>
+        <input id="q-qty" name="qty" type="number" min="1" inputmode="numeric" placeholder="For example, 24">
+        <label for="q-idea">Your idea</label>
+        <textarea id="q-idea" name="idea" rows="4" placeholder="Colors, sizes, a date you need it by, anything"></textarea>
+        <button type="submit" class="btn btn-main">Write the email</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Apparition Studios, by tattoo artist <a href="https://matttruiano.com/">Matt Truiano</a>. Design and code by <a href="https://guerz.lol/">Guerz</a>.</p>
+  </footer>
+  <script src="js/press.js?v=20261225a" defer></script>                        <!-- the press -->
+</body>
+</html>
