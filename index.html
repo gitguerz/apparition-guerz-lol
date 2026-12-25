@@ -13,7 +13,7 @@
   <meta name="twitter:card" content="summary_large_image">                     <!-- big picture on X -->
   <link rel="preconnect" href="https://fonts.googleapis.com">                  <!-- warm up the font server -->
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>         <!-- and its file server -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Space+Grotesk:wght@400;600;700&display=swap"> <!-- a fat, inky display face and a plain grotesk -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Forum&family=Jost:wght@400;500;600&display=swap"> <!-- a classical serif like the crest, and a clean geometric sans -->
   <link rel="stylesheet" href="styles.css?v=20261225a">                        <!-- all the styles, date-stamped -->
 </head>
 <body>
@@ -21,7 +21,7 @@
   <aside class="concept" aria-label="About this draft"><p>Draft website for Apparition Studios by <a href="https://guerz.lol/websites.html">Guerz</a>. Not live yet.</p></aside> <!-- honest banner -->
 
   <header class="top">
-    <a class="brand" href="#main">Apparition <span>Studios</span></a>          <!-- the shop's name -->
+    <a class="brand" href="#main"><img src="images/logo-full.png" alt="" width="44" height="44"> Apparition Studios</a> <!-- the crest and the name -->
     <nav class="nav" aria-label="Main">                                        <!-- page sections -->
       <a href="#make">What we make</a>
       <a href="#how">How it works</a>
@@ -34,30 +34,30 @@
     <!-- HERO: pull a print. Each pass of the squeegee lays one color; the last one prints your name. -->
     <section class="hero" aria-labelledby="hero-title">
       <div class="words">
-        <h1 id="hero-title">Your idea, pulled through the screen.</h1>      <!-- the promise -->
-        <p class="lede">Screen printing and custom merch. Bring your name, your band, your shop or your sketch, and Apparition Studios prints it.</p> <!-- what the shop does, from Matt's own words -->
+        <p class="tagline">Print · Design · Create</p>                       <!-- the line from his crest -->
+        <h1 id="hero-title">Your idea, made by hand.</h1>                   <!-- the promise -->
+        <p class="lede">Custom and personalized merch, fine art prints, laser engraving, 3D printing and UV printing. Bring your name, your band, your shop or your sketch, and Apparition Studios makes it.</p> <!-- what the shop does, from Matt's words and his crest -->
         <label class="name-label" for="name">What should we print?</label>  <!-- the personal part -->
         <input id="name" class="name" type="text" maxlength="16" value="YOUR NAME" autocomplete="off"> <!-- their text, printed on the last pass -->
       </div>
       <div class="press">
         <svg class="shirt" id="shirt" viewBox="0 0 400 420" role="img" aria-labelledby="shirt-desc"> <!-- the shirt on the press -->
-          <title id="shirt-desc">A shirt on a screen printing press. Three passes print a ghost and your text.</title>
+          <title id="shirt-desc">A black shirt on a printing press. Two passes print the Apparition Studios crest in gold, then your text.</title>
           <defs>
             <clipPath id="c1"><rect id="r1" x="0" y="0" width="0" height="420"/></clipPath> <!-- how much of color 1 is printed -->
             <clipPath id="c2"><rect id="r2" x="0" y="0" width="0" height="420"/></clipPath> <!-- color 2 -->
-            <clipPath id="c3"><rect id="r3" x="0" y="0" width="0" height="420"/></clipPath> <!-- color 3 -->
+            
           </defs>
           <path class="tee" d="M130 30 Q200 70 270 30 L360 70 L392 150 L330 175 L322 145 L322 410 L78 410 L78 145 L70 175 L8 150 L40 70 Z"/> <!-- the blank tee -->
-          <g clip-path="url(#c1)" class="ink1"><path d="M200 112 C150 112 128 152 128 200 L128 300 L148 284 L168 304 L188 284 L200 300 L212 284 L232 304 L252 284 L272 300 L272 200 C272 152 250 112 200 112 Z"/></g> <!-- pass 1: the ghost's body -->
-          <g clip-path="url(#c2)" class="ink2"><ellipse cx="176" cy="196" rx="13" ry="18"/><ellipse cx="224" cy="196" rx="13" ry="18"/><path d="M186 236 Q200 252 214 236" fill="none" stroke-width="7" stroke-linecap="round"/><path d="M110 180 l-14 -8 M108 210 l-18 0 M290 180 l14 -8 M292 210 l18 0" stroke-width="7" stroke-linecap="round"/></g> <!-- pass 2: eyes, smile, spook lines -->
-          <g clip-path="url(#c3)" class="ink3"><text id="print" x="200" y="360" text-anchor="middle">YOUR NAME</text></g> <!-- pass 3: their words -->
+          <g clip-path="url(#c1)"><image href="images/crest.png" x="115" y="95" width="170" height="170"/></g> <!-- pass 1: his crest -->
+          <g clip-path="url(#c2)" class="ink2"><text id="print" x="200" y="330" text-anchor="middle">YOUR NAME</text></g> <!-- pass 2: their words -->
         </svg>
         <div class="pull">
-          <label for="squeegee" id="pass-label">Pass 1 of 3: blue</label>    <!-- which screen is on -->
+          <label for="squeegee" id="pass-label">Pass 1 of 2: the crest</label>    <!-- which screen is on -->
           <input type="range" id="squeegee" min="0" max="100" value="0" aria-valuetext="Not pulled yet"> <!-- the squeegee: drag it, or use arrow keys -->
           <button type="button" class="btn" id="auto">Pull it for me</button> <!-- always finishes the print -->
         </div>
-        <p class="hint" id="hint" role="status">Drag the squeegee across to print the first color.</p> <!-- what to do next -->
+        <p class="hint" id="hint" role="status">Drag the squeegee across to print the crest.</p> <!-- what to do next -->
       </div>
     </section>
 
@@ -65,9 +65,12 @@
     <section class="make" id="make" aria-labelledby="make-title">
       <h2 id="make-title">What we make</h2>
       <ul class="cards">
-        <li><h3>Custom merch</h3><p>Shirts and more for your band, crew, business or event, printed from your art or built with you.</p></li>
-        <li><h3>Personalized pieces</h3><p>One name, one date, one inside joke. Merch made for a person, not a crowd.</p></li>
-        <li><h3>Art prints</h3><p>Prints of Matt Truiano's illustrations, like "Sicily," his Art Nouveau Medusa, as an 11×14.</p></li>
+        <li><h3>Custom merch</h3><p>For your band, crew, business or event, made from your art or designed with you.</p></li>
+        <li><h3>Personalized pieces</h3><p>One name, one date, one inside joke. Made for a person, not a crowd.</p></li>
+        <li><h3>Fine art prints</h3><p>Prints of Matt Truiano's illustrations, like "Sicily," his Art Nouveau Medusa, as an 11×14.</p></li>
+        <li><h3>Laser engraving</h3><p>Names, logos and artwork engraved into the piece itself.</p></li>
+        <li><h3>3D printing</h3><p>Small objects and one-offs, printed from a design.</p></li>
+        <li><h3>UV printing</h3><p>Full-color printing straight onto surfaces.</p></li>
       </ul>
     </section>
 
@@ -77,8 +80,8 @@
       <ol class="steps">
         <li><strong>Send your idea.</strong> A sketch, a logo, a photo or just a sentence. Vector files (AI, EPS, PDF, SVG) print cleanest, and a high-res PNG works too.</li>
         <li><strong>Get a proof.</strong> You see the design, colors and placement before anything is printed. Nothing runs until you say yes.</li>
-        <li><strong>One screen per color.</strong> Each color gets its own stencil, so fewer colors means a simpler, cheaper print.</li>
-        <li><strong>Pick it up, wear it.</strong> Printed, cured and ready.</li>
+        <li><strong>We make it.</strong> Printed, engraved or built in the studio from the design you approved.</li>
+        <li><strong>It's yours.</strong> Ready to wear, hang, gift or sell.</li>
       </ol>
     </section>
 
@@ -99,7 +102,7 @@
   </main>
 
   <footer class="foot">
-    <p>Apparition Studios, by tattoo artist <a href="https://matttruiano.com/">Matt Truiano</a>. Design and code by <a href="https://guerz.lol/">Guerz</a>.</p>
+    <p>Apparition Studios. Print · Design · Create. By tattoo artist <a href="https://matttruiano.com/">Matt Truiano</a>. Design and code by <a href="https://guerz.lol/">Guerz</a>.</p>
   </footer>
   <script src="js/press.js?v=20261225a" defer></script>                        <!-- the press -->
 </body>

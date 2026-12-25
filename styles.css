@@ -1,94 +1,92 @@
-/* Apparition Studios: yellow screen emulsion, a dark print room, three spot inks. */
+/* Apparition Studios: the crest's black and aged gold, parchment, Art Nouveau restraint. */
 :root {
-  --emulsion: #f3cf3a;    /* the yellow photo emulsion on a print screen */
-  --room: #1e1a24;        /* the print room */
-  --ink1: #2f44c4;        /* pass 1: ultramarine */
-  --ink2: #ff6a2b;        /* pass 2: tangerine */
-  --ink3: #1b1720;        /* pass 3: black */
-  --tee: #f4f0e8;         /* a natural tee */
-  --text: #f4f0e8;        /* reading color on the dark room */
-  --display: 'Bagel Fat One', 'Arial Black', sans-serif;   /* headings */
-  --sans: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif; /* everything else */
+  --black: #0e0b08;       /* the black of the crest */
+  --gold: #d6a45e;        /* the crest's aged gold */
+  --copper: #a8703a;      /* its darker edges */
+  --brown: #7a4f22;       /* dark copper that reads on parchment */
+  --parch: #efe3cb;       /* parchment, for light sections and reading */
+  --tee: #1b1611;         /* a black tee */
+  --display: 'Forum', 'Times New Roman', serif;              /* classical serif like the crest's lettering */
+  --sans: 'Jost', 'Helvetica Neue', Arial, sans-serif;       /* clean geometric sans */
 }
 * { box-sizing: border-box; }                                   /* padding counts inside the width */
 html { scroll-behavior: smooth; }                               /* links glide */
-body { margin: 0; background: var(--room); color: var(--text); font: 400 1.125rem/1.6 var(--sans); } /* page basics */
-h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1; margin: 0; text-wrap: balance; } /* fat, inky headings */
-h1 { font-size: clamp(2.5rem, 5.4vw, 4.8rem); }                 /* the big line */
+body { margin: 0; background: var(--black); color: var(--parch); font: 400 1.125rem/1.65 var(--sans); } /* page basics */
+img, svg, iframe { display: block; max-width: 100%; }           /* no surprise gaps */
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.05; letter-spacing: .01em; margin: 0; text-wrap: balance; color: var(--gold); } /* classical gold headings */
+h1 { font-size: clamp(2.6rem, 5.6vw, 5rem); }                   /* the big line */
 h2 { font-size: clamp(2.2rem, 4.6vw, 3.8rem); margin-bottom: 1.2rem; } /* section headings */
-h3 { font-size: 1.6rem; margin-bottom: .5rem; }                 /* card headings */
+h3 { font-size: 1.7rem; margin-bottom: .5rem; }                 /* card headings */
 p { margin: 0 0 1rem; max-width: 62ch; }                        /* comfortable line length */
 a { color: inherit; text-underline-offset: .2em; }              /* links stay underlined */
-:focus-visible { outline: 3px solid var(--emulsion); outline-offset: 3px; box-shadow: 0 0 0 6px var(--room); } /* two-tone focus ring */
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; box-shadow: 0 0 0 6px var(--black); } /* two-tone focus ring */
 main:focus { outline: none; box-shadow: none; }                 /* the skip link lands here quietly */
-.skip { position: absolute; left: 1rem; top: -5rem; z-index: 9; background: var(--emulsion); color: var(--ink3); padding: .8rem 1.2rem; } /* tucked away */
+.skip { position: absolute; left: 1rem; top: -5rem; z-index: 9; background: var(--gold); color: var(--black); padding: .8rem 1.2rem; } /* tucked away */
 .skip:focus { top: .5rem; }                                     /* appears for keyboards */
 .concept { padding: .45rem 1rem; background: #000; font-size: .9rem; text-align: center; } /* honest banner */
 .concept p { margin: 0; max-width: none; }                      /* one line */
-.top { display: flex; align-items: center; gap: 1.5rem; padding: .7rem clamp(1rem, 4vw, 3.5rem); } /* header row */
-.brand { margin-right: auto; font: 400 1.7rem/1 var(--display); text-decoration: none; white-space: nowrap; padding: .3rem 0; } /* the name */
-.brand span { color: var(--emulsion); }                         /* "Studios" in emulsion yellow */
-.nav { display: flex; gap: 1.4rem; }                            /* section links */
-.nav a { padding: .6rem 0; font-weight: 600; text-decoration: none; } /* roomy targets */
-.nav a:hover { text-decoration: underline; }                    /* underline on hover */
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: .55rem 1.2rem; border: 3px solid currentColor; border-radius: 8px; background: transparent; color: inherit; font: 700 1rem/1.2 var(--sans); text-decoration: none; white-space: nowrap; cursor: pointer; } /* chunky buttons */
-.btn-main { background: var(--ink2); border-color: var(--ink2); color: var(--ink3); } /* tangerine main button */
-.btn:hover { background: var(--text); border-color: var(--text); color: var(--ink3); } /* light on hover */
+.top { display: flex; align-items: center; gap: 1.5rem; padding: .6rem clamp(1rem, 4vw, 3.5rem); border-bottom: 1px solid #3a2c1c; } /* header row with a thin rule */
+.brand { margin-right: auto; display: flex; align-items: center; gap: .6rem; font: 400 1.6rem/1 var(--display); color: var(--gold); text-decoration: none; white-space: nowrap; padding: .2rem 0; } /* crest and name */
+.brand img { width: 44px; height: 44px; }                       /* the small crest */
+.nav { display: flex; gap: 1.6rem; }                            /* section links */
+.nav a { padding: .6rem 0; text-decoration: none; letter-spacing: .03em; } /* roomy targets */
+.nav a:hover { color: var(--gold); text-decoration: underline; } /* gold on hover */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: .55rem 1.3rem; border: 1px solid var(--gold); border-radius: 2px; background: transparent; color: var(--gold); font: 500 1rem/1.2 var(--sans); letter-spacing: .04em; text-decoration: none; white-space: nowrap; cursor: pointer; } /* thin gold-ruled buttons */
+.btn-main { background: var(--gold); color: var(--black); }     /* the main one, solid gold */
+.btn:hover { background: var(--parch); border-color: var(--parch); color: var(--black); } /* parchment on hover */
 .btn:active { translate: 0 2px; }                               /* a real press */
 
 /* ---------- hero: the press ---------- */
-.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; min-height: min(46rem, calc(100svh - 6.4rem)); padding: 1rem clamp(1rem, 4vw, 3.5rem) 1.5rem; background: var(--emulsion); color: var(--ink3); } /* the yellow screen */
-.hero :focus-visible { outline-color: var(--ink3); box-shadow: 0 0 0 6px var(--emulsion); } /* dark ring on yellow */
-.lede { margin-top: 1rem; }                                     /* room under the headline */
-.name-label { display: block; font-weight: 700; margin-bottom: .3rem; } /* the input's name */
-.name { width: min(100%, 22rem); min-height: 50px; padding: .4rem .8rem; border: 3px solid var(--ink3); border-radius: 8px; background: var(--tee); color: var(--ink3); font: 400 1.5rem/1 var(--display); text-transform: uppercase; } /* their text */
+.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; min-height: min(46rem, calc(100svh - 6.4rem)); padding: 1rem clamp(1rem, 4vw, 3.5rem) 1.5rem; background: radial-gradient(circle at 72% 45%, #2a2015, var(--black) 65%); } /* black, warmed where the press sits */
+.tagline { margin: 0 0 .9rem; font: 400 1.05rem/1 var(--display); letter-spacing: .32em; color: var(--gold); } /* the crest's own line, spaced the way the crest spaces it */
+.lede { margin-top: 1.1rem; color: #d9ccb2; }                   /* the intro, a touch quieter */
+.name-label { display: block; font-weight: 500; margin-bottom: .3rem; } /* the input's name */
+.name { width: min(100%, 22rem); min-height: 50px; padding: .4rem .8rem; border: 1px solid var(--gold); border-radius: 2px; background: var(--black); color: var(--gold); font: 400 1.5rem/1 var(--display); letter-spacing: .08em; text-transform: uppercase; } /* their text */
 .press { display: grid; justify-items: center; gap: .6rem; }    /* shirt and squeegee */
 .shirt { width: 100%; max-height: calc(100svh - 17rem); }       /* as big as the screen allows */
-.tee { fill: var(--tee); stroke: var(--ink3); stroke-width: 4; stroke-linejoin: round; } /* the blank tee */
-.ink1 path { fill: var(--ink1); }                               /* pass 1 ink */
-.ink2 ellipse { fill: var(--ink2); }                            /* pass 2 ink: eyes */
-.ink2 path { stroke: var(--ink2); }                             /* pass 2 ink: lines */
-.ink3 text { fill: var(--ink3); font: 400 40px var(--display); } /* pass 3 ink: their words */
+.tee { fill: var(--tee); stroke: var(--copper); stroke-width: 3; stroke-linejoin: round; } /* the black tee */
+.ink2 text { fill: var(--gold); font: 400 34px var(--display); letter-spacing: 3px; } /* pass 2: their words in gold */
 .pull { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .3rem 1rem; width: 100%; max-width: 30rem; } /* squeegee row */
-.pull label { grid-column: 1 / -1; font-weight: 700; }          /* which pass */
-input[type=range] { width: 100%; height: 46px; margin: 0; accent-color: var(--ink3); cursor: grab; } /* big squeegee */
-.hint { margin: 0; min-height: 1.6em; font-weight: 700; text-align: center; } /* what to do */
+.pull label { grid-column: 1 / -1; font-weight: 500; }          /* which pass */
+input[type=range] { width: 100%; height: 46px; margin: 0; accent-color: var(--gold); cursor: grab; } /* big gold squeegee */
+.hint { margin: 0; min-height: 1.6em; color: var(--gold); text-align: center; } /* what to do */
 
 /* ---------- sections ---------- */
 section:not(.hero) { padding: clamp(3rem, 7vw, 6rem) clamp(1rem, 6vw, 7rem); } /* roomy */
-.cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.2rem; } /* three things */
-.cards li { padding: 1.4rem; border: 3px solid var(--text); border-radius: 8px; } /* one card */
-.cards li:nth-child(1) h3 { color: #8f9cff; }                   /* blue, lifted to read on the dark room */
-.cards li:nth-child(2) h3 { color: var(--ink2); }               /* tangerine */
-.cards li:nth-child(3) h3 { color: var(--emulsion); }           /* yellow */
-.how { background: var(--tee); color: var(--ink3); }            /* the light section */
-.how :focus-visible { outline-color: var(--ink3); box-shadow: 0 0 0 6px var(--tee); } /* ring on light */
+.cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1px; background: #3a2c1c; border: 1px solid #3a2c1c; } /* six cells with hairline gold rules between */
+.cards li { padding: 1.6rem; background: var(--black); }        /* one cell */
+.cards p { margin: 0; color: #d9ccb2; }                         /* its text */
+.how { background: var(--parch); color: #1b1611; }              /* the parchment section */
+.how h2 { color: var(--brown); }                                /* heading that reads on parchment */
+.how :focus-visible { outline-color: var(--brown); box-shadow: 0 0 0 6px var(--parch); } /* ring on parchment */
 .steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.5rem; } /* four steps, a real sequence */
-.steps li { counter-increment: s; padding-top: 1rem; border-top: 3px solid var(--ink3); } /* one step */
-.steps li::before { content: counter(s); display: block; font: 400 3rem/1 var(--display); color: var(--ink1); } /* its number */
-.steps strong { display: block; font-size: 1.2rem; }            /* its name */
+.steps li { counter-increment: s; padding-top: 1rem; border-top: 1px solid var(--brown); } /* one step */
+.steps li::before { content: counter(s); display: block; font: 400 3rem/1 var(--display); color: var(--brown); } /* its number */
+.steps strong { display: block; font-size: 1.2rem; font-weight: 600; } /* its name */
 .form { display: grid; gap: .4rem; max-width: 34rem; }          /* the quote form */
-.form label { font-weight: 700; margin-top: .6rem; }            /* field names */
-.form input, .form select, .form textarea { min-height: 48px; padding: .6rem .8rem; border: 2px solid var(--text); border-radius: 8px; background: #2a2531; color: var(--text); font: 400 1.05rem/1.4 var(--sans); } /* fields */
-.form ::placeholder { color: #b9b2c2; }                         /* hint text, still readable */
+.form label { font-weight: 500; margin-top: .6rem; }            /* field names */
+.form input, .form select, .form textarea { min-height: 48px; padding: .6rem .8rem; border: 1px solid var(--copper); border-radius: 2px; background: #15110c; color: var(--parch); font: 400 1.05rem/1.4 var(--sans); } /* fields */
+.form ::placeholder { color: #b8a98f; }                         /* hint text, still readable */
 .form .btn { justify-self: start; margin-top: 1rem; }           /* send button */
-.foot { padding: 1.5rem clamp(1rem, 6vw, 7rem); background: #000; font-size: 1rem; } /* sign-off */
+.foot { padding: 1.5rem clamp(1rem, 6vw, 7rem); border-top: 1px solid #3a2c1c; font-size: 1rem; color: #d9ccb2; } /* sign-off */
 .foot p { margin: 0; max-width: 80ch; }                         /* tidy */
 
 /* ---------- smaller screens ---------- */
 @media (max-width: 960px) { .nav { display: none; } }           /* short page, no menu needed */
 @media (max-width: 760px) {
-  .top { gap: .6rem; padding-block: .5rem; }                    /* tight header */
-  .brand { font-size: 1.35rem; }                                /* smaller name */
+  .top { gap: .6rem; padding-block: .4rem; }                    /* tight header */
+  .brand { font-size: 1.3rem; }                                 /* smaller name */
+  .brand img { width: 36px; height: 36px; }                     /* smaller crest */
   .top .btn { padding-inline: .8rem; font-size: .95rem; }       /* slimmer phone button */
-  .hero { grid-template-columns: minmax(0, 1fr); gap: .5rem; padding-top: .5rem; } /* stack */
+  .hero { grid-template-columns: minmax(0, 1fr); gap: .5rem; padding-top: .6rem; } /* stack */
   .words { display: contents; }                                 /* lets the press slot in under the headline */
-  h1 { font-size: 2.2rem; order: 1; }                           /* headline first */
+  .tagline { order: 0; margin: 0; }                             /* tagline first */
+  h1 { font-size: 2.4rem; order: 1; }                           /* then the headline */
   .press { order: 2; }                                          /* then the press */
-  .shirt { max-height: 34svh; }                                 /* leaves room for the squeegee */
+  .shirt { max-height: 32svh; }                                 /* leaves room for the squeegee */
   .name-label { order: 3; margin: .4rem 0 0; }                  /* then the name field */
   .name { order: 4; }                                           /* the field itself */
   .lede { order: 5; }                                           /* intro last */
 }
+@media (max-width: 400px) { .top { flex-wrap: wrap; } }         /* tiny phones: the button drops under the name */
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } } /* no gliding if you asked for none */
-@media (max-width: 400px) { .top { flex-wrap: wrap; } .brand { font-size: 1.2rem; } } /* tiny phones: the button drops under the name instead of pushing off the edge */
