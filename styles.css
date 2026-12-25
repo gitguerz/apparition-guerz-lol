@@ -1,10 +1,10 @@
 /* Apparition Studios: the crest's black and aged gold, parchment, Art Nouveau restraint. */
 :root {
-  --black: #0e0b08;       /* the black of the crest */
-  --gold: #d6a45e;        /* the crest's aged gold */
-  --copper: #a8703a;      /* its darker edges */
+  --black: #0c0a08;       /* the crest's black, close to pure */
+  --gold: #a08d74;        /* warm taupe bronze, no yellow: the crest is the only gold */
+  --copper: #5e4a33;      /* dark bronze for hairline rules */
   --brown: #7a4f22;       /* dark copper that reads on parchment */
-  --parch: #efe3cb;       /* parchment, for light sections and reading */
+  --parch: #ebe3d3;       /* parchment, for light sections and reading */
   --tee: #1b1611;         /* a black tee */
   --display: 'Forum', 'Times New Roman', serif;              /* classical serif like the crest's lettering */
   --sans: 'Jost', 'Helvetica Neue', Arial, sans-serif;       /* clean geometric sans */
@@ -13,7 +13,7 @@
 html { scroll-behavior: smooth; }                               /* links glide */
 body { margin: 0; background: var(--black); color: var(--parch); font: 400 1.125rem/1.65 var(--sans); } /* page basics */
 img, svg, iframe { display: block; max-width: 100%; }           /* no surprise gaps */
-h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.05; letter-spacing: .01em; margin: 0; text-wrap: balance; color: var(--gold); } /* classical gold headings */
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.05; letter-spacing: .01em; margin: 0; text-wrap: balance; color: var(--parch); } /* quiet cream headings; the crest brings the gold */
 h1 { font-size: clamp(2.6rem, 5.6vw, 5rem); }                   /* the big line */
 h2 { font-size: clamp(2.2rem, 4.6vw, 3.8rem); margin-bottom: 1.2rem; } /* section headings */
 h3 { font-size: 1.7rem; margin-bottom: .5rem; }                 /* card headings */
@@ -26,22 +26,22 @@ main:focus { outline: none; box-shadow: none; }                 /* the skip link
 .concept { padding: .45rem 1rem; background: #000; font-size: .9rem; text-align: center; } /* honest banner */
 .concept p { margin: 0; max-width: none; }                      /* one line */
 .top { display: flex; align-items: center; gap: 1.5rem; padding: .6rem clamp(1rem, 4vw, 3.5rem); border-bottom: 1px solid #3a2c1c; } /* header row with a thin rule */
-.brand { margin-right: auto; display: flex; align-items: center; gap: .6rem; font: 400 1.6rem/1 var(--display); color: var(--gold); text-decoration: none; white-space: nowrap; padding: .2rem 0; } /* crest and name */
+.brand { margin-right: auto; display: flex; align-items: center; gap: .6rem; font: 400 1.6rem/1 var(--display); color: var(--parch); text-decoration: none; white-space: nowrap; padding: .2rem 0; } /* crest and name */
 .brand img { width: 44px; height: 44px; }                       /* the small crest */
 .nav { display: flex; gap: 1.6rem; }                            /* section links */
 .nav a { padding: .6rem 0; text-decoration: none; letter-spacing: .03em; } /* roomy targets */
 .nav a:hover { color: var(--gold); text-decoration: underline; } /* gold on hover */
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: .55rem 1.3rem; border: 1px solid var(--gold); border-radius: 2px; background: transparent; color: var(--gold); font: 500 1rem/1.2 var(--sans); letter-spacing: .04em; text-decoration: none; white-space: nowrap; cursor: pointer; } /* thin gold-ruled buttons */
-.btn-main { background: var(--gold); color: var(--black); }     /* the main one, solid gold */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: .55rem 1.3rem; border: 1px solid var(--gold); border-radius: 2px; background: transparent; color: var(--parch); font: 500 1rem/1.2 var(--sans); letter-spacing: .04em; text-decoration: none; white-space: nowrap; cursor: pointer; } /* thin gold-ruled buttons */
+.btn-main { background: var(--parch); border-color: var(--parch); color: var(--black); } /* the main one, solid cream */
 .btn:hover { background: var(--parch); border-color: var(--parch); color: var(--black); } /* parchment on hover */
 .btn:active { translate: 0 2px; }                               /* a real press */
 
 /* ---------- hero: the press ---------- */
-.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; min-height: min(46rem, calc(100svh - 6.4rem)); padding: 1rem clamp(1rem, 4vw, 3.5rem) 1.5rem; background: radial-gradient(circle at 72% 45%, #2a2015, var(--black) 65%); } /* black, warmed where the press sits */
+.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; min-height: min(46rem, calc(100svh - 6.4rem)); padding: 1rem clamp(1rem, 4vw, 3.5rem) 1.5rem; background: var(--black); } /* plain black, like the crest's ground */
 .tagline { margin: 0 0 .9rem; font: 400 1.05rem/1 var(--display); letter-spacing: .32em; color: var(--gold); } /* the crest's own line, spaced the way the crest spaces it */
 .lede { margin-top: 1.1rem; color: #d9ccb2; }                   /* the intro, a touch quieter */
 .name-label { display: block; font-weight: 500; margin-bottom: .3rem; } /* the input's name */
-.name { width: min(100%, 22rem); min-height: 50px; padding: .4rem .8rem; border: 1px solid var(--gold); border-radius: 2px; background: var(--black); color: var(--gold); font: 400 1.5rem/1 var(--display); letter-spacing: .08em; text-transform: uppercase; } /* their text */
+.name { width: min(100%, 22rem); min-height: 50px; padding: .4rem .8rem; border: 1px solid var(--gold); border-radius: 2px; background: var(--black); color: var(--parch); font: 400 1.5rem/1 var(--display); letter-spacing: .08em; text-transform: uppercase; } /* their text */
 .press { display: grid; justify-items: center; gap: .6rem; }    /* shirt and squeegee */
 .shirt { width: 100%; max-height: calc(100svh - 17rem); }       /* as big as the screen allows */
 .tee { fill: var(--tee); stroke: var(--copper); stroke-width: 3; stroke-linejoin: round; } /* the black tee */
@@ -49,7 +49,7 @@ main:focus { outline: none; box-shadow: none; }                 /* the skip link
 .pull { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .3rem 1rem; width: 100%; max-width: 30rem; } /* squeegee row */
 .pull label { grid-column: 1 / -1; font-weight: 500; }          /* which pass */
 input[type=range] { width: 100%; height: 46px; margin: 0; accent-color: var(--gold); cursor: grab; } /* big gold squeegee */
-.hint { margin: 0; min-height: 1.6em; color: var(--gold); text-align: center; } /* what to do */
+.hint { margin: 0; min-height: 1.6em; color: var(--parch); text-align: center; } /* what to do */
 
 /* ---------- sections ---------- */
 section:not(.hero) { padding: clamp(3rem, 7vw, 6rem) clamp(1rem, 6vw, 7rem); } /* roomy */
