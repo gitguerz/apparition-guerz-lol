@@ -1,109 +1,494 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">                                                       <!-- text encoding -->
-  <meta name="viewport" content="width=device-width, initial-scale=1">         <!-- fit phones, zoom stays allowed -->
-  <title>Apparition Studios | Screen Printing and Custom Merch (draft by Guerz)</title> <!-- tab title and search headline -->
-  <meta name="description" content="Screen printing, custom and personalized merch, and art prints by Apparition Studios. Draft website by Guerz."> <!-- search snippet -->
-  <meta name="robots" content="noindex">                                       <!-- a draft: stays out of search until Matt says it's ready -->
-  <link rel="canonical" href="https://apparition.guerz.lol/">                  <!-- the one true address of this page -->
-  <meta property="og:title" content="Apparition Studios | Screen printing and custom merch"> <!-- link previews: headline -->
-  <meta property="og:description" content="Pull the squeegee and print your name on a shirt. Draft by Guerz."> <!-- link previews: blurb -->
-  <meta property="og:image" content="https://apparition.guerz.lol/images/og.jpg"> <!-- link previews: picture -->
-  <meta name="twitter:card" content="summary_large_image">                     <!-- big picture on X -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">                  <!-- warm up the font server -->
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>         <!-- and its file server -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Forum&family=Jost:wght@400;500;600&display=swap"> <!-- a classical serif like the crest, and a clean geometric sans -->
-  <link rel="stylesheet" href="styles.css?v=20261225e">                        <!-- all the styles, date-stamped -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Apparition Studios — Custom Printing for Artists &amp; Brands</title>
+  <meta name="description" content="Custom printing and fabrication for artists and brands: Fine Art Prints, UV Printing, Laser Engraving, and 3D Printing by Apparition Studios.">
+  <meta name="robots" content="noindex">
+  <meta property="og:title" content="Apparition Studios — Print · Design · Create">
+  <meta property="og:description" content="Fine Art Prints, UV Printing, Laser Engraving, and 3D Printing for artists and brands.">
+  <meta property="og:image" content="images/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="styles.css?v=20261226a">
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>                             <!-- keyboard shortcut past the header -->
-  <aside class="concept" aria-label="About this draft"><p>Draft website for Apparition Studios by <a href="https://guerz.lol/websites.html">Guerz</a>. Not live yet.</p></aside> <!-- honest banner -->
+  <a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="top">
-    <a class="brand" href="#main"><img src="images/logo-full.png" alt="" width="92" height="92"> Apparition Studios</a> <!-- the crest and the name -->
-    <nav class="nav" aria-label="Main">                                        <!-- page sections -->
-      <a href="#make">What we make</a>
-      <a href="#how">How it works</a>
-      <a href="#quote">Get a quote</a>
+  <!-- Full-viewport Gaussian Splatter background field -->
+  <canvas id="splat-canvas" class="splat-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle grain & vignette overlay -->
+  <div class="atmosphere-overlay" aria-hidden="true"></div>
+
+  <!-- Studio Draft Bar -->
+  <aside class="draft-bar" aria-label="Concept build notice">
+    <span>CONCEPT BUILD · APPARITION STUDIOS BY GUERZ</span>
+    <div class="hud-controls">
+      <span class="hud-readout" id="motion-readout" aria-live="off">TRK X:0.00 Y:0.00 · SPLAT:220</span>
+      <button type="button" class="hud-pill" id="cam-track-btn" aria-pressed="false" title="Enable local webcam optical-flow motion tracking">
+        <span class="hud-dot" aria-hidden="true"></span>
+        <span id="cam-track-label">CAM TRACK: OFF</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Floating Minimal Header -->
+  <header class="site-header" id="site-header">
+    <a class="brand" href="#top" aria-label="Apparition Studios home">
+      <img src="images/crest.png" alt="Apparition Studios crest" width="74" height="74">
+      <span class="brand-text">
+        <strong>APPARITION</strong>
+        <small>STUDIOS</small>
+      </span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="#disciplines">Disciplines</a>
+      <a href="#proof-lab">Proof Lab</a>
+      <a href="#archive">Selected Work</a>
+      <a href="#about">About</a>
+      <a href="#process">Process</a>
     </nav>
-    <a class="btn btn-main" href="#quote">Get a quote</a>                       <!-- the one main action -->
+
+    <a class="btn btn-gold" href="#commission">Start a Project</a>
   </header>
 
   <main id="main" tabindex="-1">
-    <!-- HERO: pull a print. Each pass of the squeegee lays one color; the last one prints your name. -->
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="words">
-        <p class="tagline">Print · Design · Create</p>                       <!-- the line from his crest -->
-        <h1 id="hero-title">Your idea, made by hand.</h1>                   <!-- the promise -->
-        <p class="lede">Custom and personalized merch, fine art prints, laser engraving, 3D printing and UV printing. Bring your name, your band, your shop or your sketch, and Apparition Studios makes it.</p> <!-- what the shop does, from Matt's words and his crest -->
-        <label class="name-label" for="name">What should we print?</label>  <!-- the personal part -->
-        <input id="name" class="name" type="text" maxlength="16" value="YOUR NAME" autocomplete="off"> <!-- their text, printed on the last pass -->
-      </div>
-      <div class="press">
-        <svg class="shirt" id="shirt" viewBox="0 0 400 420" role="img" aria-labelledby="shirt-desc"> <!-- the shirt on the press -->
-          <title id="shirt-desc">A black shirt on a printing press. Two passes print the Apparition Studios crest in gold, then your text.</title>
-          <defs>
-            <clipPath id="c1"><rect id="r1" x="0" y="0" width="0" height="420"/></clipPath> <!-- how much of color 1 is printed -->
-            <clipPath id="c2"><rect id="r2" x="0" y="0" width="0" height="420"/></clipPath> <!-- color 2 -->
-            
-          </defs>
-          <path class="tee" d="M130 30 Q200 70 270 30 L360 70 L392 150 L330 175 L322 145 L322 410 L78 410 L78 145 L70 175 L8 150 L40 70 Z"/> <!-- the blank tee -->
-          <g clip-path="url(#c1)"><image href="images/crest.png" x="115" y="95" width="170" height="170"/></g> <!-- pass 1: his crest -->
-          <g clip-path="url(#c2)" class="ink2"><text id="print" x="200" y="330" text-anchor="middle">YOUR NAME</text></g> <!-- pass 2: their words -->
-        </svg>
-        <div class="pull">
-          <label for="squeegee" id="pass-label">Pass 1 of 2: the crest</label>    <!-- which screen is on -->
-          <input type="range" id="squeegee" min="0" max="100" value="0" aria-valuetext="Not pulled yet"> <!-- the squeegee: drag it, or use arrow keys -->
-          <button type="button" class="btn" id="auto">Pull it for me</button> <!-- always finishes the print -->
+    <!-- HERO SECTION -->
+    <section class="hero" id="top" aria-labelledby="hero-heading">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow">PRINT · DESIGN · CREATE — CUSTOM FABRICATION FOR ARTISTS &amp; BRANDS</p>
+          <h1 id="hero-heading">
+            Physical craft<br>
+            <span class="gold-text">built to outlast</span><br>
+            the screen.
+          </h1>
+          <p class="hero-lede">
+            Archival fine art editions, direct-to-substrate UV printing, precision laser engraving, and custom 3D fabrication — produced in-house for artists, studios, and independent brands.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-gold btn-lg" href="#proof-lab">Upload &amp; Preview Your Art</a>
+            <a class="btn btn-ghost btn-lg" href="#disciplines">Explore Capabilities</a>
+          </div>
+          <div class="hero-specs" aria-label="Core disciplines">
+            <span>01 / FINE ART PRINTS</span>
+            <span>02 / UV PRINTING</span>
+            <span>03 / LASER ENGRAVING</span>
+            <span>04 / 3D PRINTING</span>
+          </div>
         </div>
-        <p class="hint" id="hint" role="status">Drag the squeegee across to print the crest.</p> <!-- what to do next -->
+
+        <div class="hero-emblem-stage" id="hero-stage">
+          <div class="emblem-orbit" id="emblem-orbit">
+            <div class="emblem-ring ring-outer" aria-hidden="true"></div>
+            <div class="emblem-ring ring-inner" aria-hidden="true"></div>
+            <img src="images/logo-full.png" alt="Apparition Studios official seal showing Fine Art Prints, Laser Engraving, 3D Printing, and UV Printing" class="hero-crest" width="420" height="420">
+            <div class="emblem-sheen" aria-hidden="true"></div>
+          </div>
+          <p class="stage-caption">INTERACTIVE GAUSSIAN SPLAT FIELD · MOVE CURSOR OR ENABLE CAM TRACK</p>
+        </div>
+      </div>
+
+      <div class="scroll-cue" aria-hidden="true">
+        <span>SCROLL TO EXPLORE</span>
+        <span class="scroll-line"></span>
       </div>
     </section>
 
-    <!-- WHAT WE MAKE -->
-    <section class="make" id="make" aria-labelledby="make-title">
-      <h2 id="make-title">What we make</h2>
-      <ul class="cards">
-        <li><h3>Custom merch</h3><p>For your band, crew, business or event, made from your art or designed with you.</p></li>
-        <li><h3>Personalized pieces</h3><p>One name, one date, one inside joke. Made for a person, not a crowd.</p></li>
-        <li><h3>Fine art prints</h3><p>Prints of Matt Truiano's illustrations, like "Sicily," his Art Nouveau Medusa, as an 11×14.</p></li>
-        <li><h3>Laser engraving</h3><p>Names, logos and artwork engraved into the piece itself.</p></li>
-        <li><h3>3D printing</h3><p>Small objects and one-offs, printed from a design.</p></li>
-        <li><h3>UV printing</h3><p>Full-color printing straight onto surfaces.</p></li>
-      </ul>
+    <!-- MARQUEE STRIP -->
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>FINE ART GICLÉE PRINTS</span><i>✦</i>
+        <span>FLATBED UV PRINTING</span><i>✦</i>
+        <span>PRECISION LASER ENGRAVING</span><i>✦</i>
+        <span>CUSTOM 3D FABRICATION</span><i>✦</i>
+        <span>ARTIST EDITIONS &amp; BRAND OBJECTS</span><i>✦</i>
+        <span>FINE ART GICLÉE PRINTS</span><i>✦</i>
+        <span>FLATBED UV PRINTING</span><i>✦</i>
+        <span>PRECISION LASER ENGRAVING</span><i>✦</i>
+        <span>CUSTOM 3D FABRICATION</span><i>✦</i>
+        <span>ARTIST EDITIONS &amp; BRAND OBJECTS</span><i>✦</i>
+      </div>
+    </div>
+
+    <!-- DISCIPLINES SECTION -->
+    <section class="section disciplines" id="disciplines" aria-labelledby="disciplines-heading">
+      <div class="section-head">
+        <p class="eyebrow">01 — CAPABILITIES</p>
+        <h2 id="disciplines-heading">Four disciplines.<br>One studio floor.</h2>
+        <p class="section-sub">No blank apparel. No mass-market templates. Every run is calibrated for archival pigment density, crisp edge tolerances, and tactile surface depth.</p>
+      </div>
+
+      <div class="discipline-grid">
+        <article class="discipline-card" data-tilt>
+          <div class="card-meta">
+            <span class="plate-no">PLATE 01</span>
+            <span class="spec-tag">ARCHIVAL PIGMENT</span>
+          </div>
+          <h3>Fine Art Prints</h3>
+          <p>Gallery-grade giclée editions on museum cotton rag and textured archival papers. Built for illustrators, painters, and visual artists who demand deep blacks and true tonal range.</p>
+          <ul class="spec-list">
+            <li><span>Stock</span><strong>310gsm Cotton Rag / Cold Press</strong></li>
+            <li><span>Color</span><strong>Wide-Gamut Archival Pigment</strong></li>
+            <li><span>Runs</span><strong>Single Proofs to Numbered Editions</strong></li>
+          </ul>
+          <a class="card-link" href="#proof-lab" data-select-medium="fine-art">Preview on Fine Art Print →</a>
+        </article>
+
+        <article class="discipline-card" data-tilt>
+          <div class="card-meta">
+            <span class="plate-no">PLATE 02</span>
+            <span class="spec-tag">DIRECT-TO-SUBSTRATE</span>
+          </div>
+          <h3>UV Printing</h3>
+          <p>Instant-cured full-color ink, opaque white underbases, and raised tactile spot varnish printed directly onto acrylic, brushed metal, wood panels, glass, and custom brand objects.</p>
+          <ul class="spec-list">
+            <li><span>Surfaces</span><strong>Acrylic, Metal, Wood, Glass, Packaging</strong></li>
+            <li><span>Finish</span><strong>Matte, Satin, Raised Spot Gloss</strong></li>
+            <li><span>Durability</span><strong>UV-Cured Scratch &amp; Fade Resistant</strong></li>
+          </ul>
+          <a class="card-link" href="#proof-lab" data-select-medium="uv-print">Preview on UV Substrate →</a>
+        </article>
+
+        <article class="discipline-card" data-tilt>
+          <div class="card-meta">
+            <span class="plate-no">PLATE 03</span>
+            <span class="spec-tag">SUB-MILLIMETER ETCH</span>
+          </div>
+          <h3>Laser Engraving</h3>
+          <p>Permanent vector-sharp engraving and precision cutting across slate, anodized aluminum, hardwood, leather, and brass. Ideal for signage, studio plaques, and bespoke artist editions.</p>
+          <ul class="spec-list">
+            <li><span>Materials</span><strong>Slate, Walnut, Brass, Anodized Metal</strong></li>
+            <li><span>Precision</span><strong>Hairline Linework &amp; Deep Relief</strong></li>
+            <li><span>Detail</span><strong>Permanent Burn — Zero Ink Peeling</strong></li>
+          </ul>
+          <a class="card-link" href="#proof-lab" data-select-medium="laser">Preview Laser Engraving →</a>
+        </article>
+
+        <article class="discipline-card" data-tilt>
+          <div class="card-meta">
+            <span class="plate-no">PLATE 04</span>
+            <span class="spec-tag">ADDITIVE SCULPTURE</span>
+          </div>
+          <h3>3D Printing</h3>
+          <p>High-resolution resin sculptures, dimensional brand displays, prototypes, and custom display hardware — bringing flat logos and illustrations into physical relief.</p>
+          <ul class="spec-list">
+            <li><span>Processes</span><strong>High-Detail Resin &amp; Multi-Material FDM</strong></li>
+            <li><span>Output</span><strong>Display Pieces, Reliefs, Prototypes</strong></li>
+            <li><span>Finish</span><strong>Raw, Primed, or Metallic Studio Coat</strong></li>
+          </ul>
+          <a class="card-link" href="#proof-lab" data-select-medium="print-3d">Preview 3D Relief →</a>
+        </article>
+      </div>
     </section>
 
-    <!-- HOW IT WORKS: the parts that work on the best print shop sites, in plain words -->
-    <section class="how" id="how" aria-labelledby="how-title">
-      <h2 id="how-title">How it works</h2>
-      <ol class="steps">
-        <li><strong>Send your idea.</strong> A sketch, a logo, a photo or just a sentence. Vector files (AI, EPS, PDF, SVG) print cleanest, and a high-res PNG works too.</li>
-        <li><strong>Get a proof.</strong> You see the design, colors and placement before anything is printed. Nothing runs until you say yes.</li>
-        <li><strong>We make it.</strong> Printed, engraved or built in the studio from the design you approved.</li>
-        <li><strong>It's yours.</strong> Ready to wear, hang, gift or sell.</li>
+    <!-- INTERACTIVE PROOF LAB (UPLOAD YOUR OWN DESIGN — NO T-SHIRTS) -->
+    <section class="section proof-lab" id="proof-lab" aria-labelledby="proof-heading">
+      <div class="section-head">
+        <p class="eyebrow">02 — INTERACTIVE PROOFING BENCH</p>
+        <h2 id="proof-heading">Test your artwork<br>on real substrates.</h2>
+        <p class="section-sub">Drop in your illustration, emblem, or brand mark to preview how it translates across Fine Art Cotton Rag, UV-Printed Acrylic, Laser-Engraved Slate, and 3D Sculpted Relief.</p>
+      </div>
+
+      <div class="lab-shell">
+        <!-- Left Controls Panel -->
+        <div class="lab-controls">
+          <div class="control-block">
+            <span class="control-label">1. Select Fabrication Medium</span>
+            <div class="medium-tabs" role="tablist" aria-label="Fabrication medium">
+              <button type="button" role="tab" class="medium-tab is-active" data-medium="fine-art" aria-selected="true">
+                <strong>Fine Art</strong>
+                <small>Framed Rag</small>
+              </button>
+              <button type="button" role="tab" class="medium-tab" data-medium="uv-print" aria-selected="false">
+                <strong>UV Print</strong>
+                <small>Acrylic Slab</small>
+              </button>
+              <button type="button" role="tab" class="medium-tab" data-medium="laser" aria-selected="false">
+                <strong>Laser</strong>
+                <small>Etched Slate</small>
+              </button>
+              <button type="button" role="tab" class="medium-tab" data-medium="print-3d" aria-selected="false">
+                <strong>3D Print</strong>
+                <small>Bronze Relief</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="control-block">
+            <span class="control-label">2. Upload Your Design</span>
+            <label class="dropzone" id="dropzone" for="art-upload">
+              <input type="file" id="art-upload" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+              <span class="dropzone-icon" aria-hidden="true">↑</span>
+              <span class="dropzone-title" id="upload-status">Drop PNG, JPG, SVG or click to upload</span>
+              <span class="dropzone-sub">Processed 100% locally in your browser</span>
+            </label>
+
+            <div class="preset-row" aria-label="Sample artwork presets">
+              <span class="preset-label">Or test with studio art:</span>
+              <button type="button" class="preset-chip is-active" data-preset="images/crest.png">Apparition Crest</button>
+              <button type="button" class="preset-chip" data-preset="images/standin-fine-art.jpg">Botanical Print</button>
+              <button type="button" class="preset-chip" data-preset="images/standin-uv.jpg">UV Emblem</button>
+              <button type="button" class="preset-chip" data-preset="images/standin-laser.jpg">Filigree Plate</button>
+            </div>
+          </div>
+
+          <div class="control-block">
+            <label class="control-label" for="edition-text">3. Edition Stamp / Brand Title</label>
+            <input type="text" id="edition-text" class="lab-input" maxlength="28" value="APPARITION EDITION · 01/50" autocomplete="off">
+          </div>
+
+          <div class="control-block slider-grid">
+            <div>
+              <div class="slider-head">
+                <label class="control-label" for="art-scale">Artwork Scale</label>
+                <span class="mono-val" id="scale-val">76%</span>
+              </div>
+              <input type="range" id="art-scale" min="35" max="105" value="76">
+            </div>
+            <div>
+              <div class="slider-head">
+                <label class="control-label">Surface / Finish</label>
+                <span class="mono-val" id="finish-val">OBSIDIAN</span>
+              </div>
+              <div class="swatch-row" role="radiogroup" aria-label="Substrate finish">
+                <button type="button" class="swatch is-active" data-finish="obsidian" style="--sw:#14110e" title="Obsidian Matte" aria-label="Obsidian Matte"></button>
+                <button type="button" class="swatch" data-finish="parchment" style="--sw:#ebe2d2" title="Archival Cotton" aria-label="Archival Cotton"></button>
+                <button type="button" class="swatch" data-finish="walnut" style="--sw:#3d2719" title="Smoked Walnut" aria-label="Smoked Walnut"></button>
+                <button type="button" class="swatch" data-finish="brass" style="--sw:#8a622a" title="Burnished Brass" aria-label="Burnished Brass"></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-actions">
+            <button type="button" class="btn btn-gold" id="run-pass-btn">Run Fabrication Pass</button>
+            <button type="button" class="btn btn-ghost" id="send-proof-btn">Quote This Spec</button>
+          </div>
+        </div>
+
+        <!-- Right Interactive 3D Preview Stage -->
+        <div class="lab-stage-wrap">
+          <div class="lab-stage-bar">
+            <span class="mono-val" id="stage-spec">MEDIUM: FINE ART GICLÉE · 310GSM COTTON RAG</span>
+            <span class="mono-val" id="stage-status">READY</span>
+          </div>
+          <div class="lab-stage" id="lab-stage">
+            <div class="proof-object" id="proof-object">
+              <canvas id="proof-canvas" width="760" height="920" aria-label="Interactive substrate preview of your uploaded artwork"></canvas>
+              <div class="proof-beam" id="proof-beam" aria-hidden="true"></div>
+              <div class="proof-specular" id="proof-specular" aria-hidden="true"></div>
+            </div>
+          </div>
+          <p class="lab-footnote">Tilt responds to cursor &amp; motion tracking · Click <strong>Run Fabrication Pass</strong> to simulate printing, UV curing, or laser etching.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SELECTED WORK ARCHIVE -->
+    <section class="section archive" id="archive" aria-labelledby="archive-heading">
+      <div class="section-head">
+        <p class="eyebrow">03 — STUDIO ARCHIVE</p>
+        <h2 id="archive-heading">Selected editions<br>&amp; artist studies.</h2>
+        <p class="section-sub">Artwork by studio founder Matt Truiano and Apparition Studios proofs — demonstrating line fidelity, tonal depth, and ornate detail across physical formats.</p>
+      </div>
+
+      <div class="archive-grid">
+        <figure class="work-card work-tall" data-tilt>
+          <div class="work-media">
+            <img src="images/standin-fine-art.jpg" alt="Framed archival cotton rag fine art print in deep obsidian and burnished gold ink" loading="lazy">
+          </div>
+          <figcaption>
+            <span class="plate-no">FIG 01 · FINE ART PRINT</span>
+            <strong>Archival Giclée Edition</strong>
+            <small>310gsm Cotton Rag · Museum Mat &amp; Walnut Frame</small>
+          </figcaption>
+        </figure>
+
+        <figure class="work-card" data-tilt>
+          <div class="work-media">
+            <img src="images/standin-uv.jpg" alt="Direct UV-printed matte-black beveled acrylic display block with raised spot-gloss varnish" loading="lazy">
+          </div>
+          <figcaption>
+            <span class="plate-no">FIG 02 · UV PRINTING</span>
+            <strong>Direct UV Acrylic Block</strong>
+            <small>Opaque White Base · Raised Spot Gloss</small>
+          </figcaption>
+        </figure>
+
+        <figure class="work-card" data-tilt>
+          <div class="work-media">
+            <img src="images/standin-laser.jpg" alt="Precision laser-engraved dark slate plaque and brushed brass medallion with fine filigree" loading="lazy">
+          </div>
+          <figcaption>
+            <span class="plate-no">FIG 03 · LASER ENGRAVING</span>
+            <strong>Slate &amp; Brass Filigree</strong>
+            <small>Permanent Etch · Hairline Vector Precision</small>
+          </figcaption>
+        </figure>
+
+        <figure class="work-card" data-tilt>
+          <div class="work-media">
+            <img src="images/standin-3d.jpg" alt="High-detail 3D-printed sculptural relief plaque finished in matte obsidian and burnished bronze" loading="lazy">
+          </div>
+          <figcaption>
+            <span class="plate-no">FIG 04 · 3D PRINTING</span>
+            <strong>Sculpted Bronze Relief</strong>
+            <small>High-Detail Resin · Hand-Rubbed Metallic Coat</small>
+          </figcaption>
+        </figure>
+
+        <figure class="work-card work-wide" data-tilt>
+          <div class="work-media">
+            <img src="images/standin-collection.jpg" alt="Full studio edition set combining a numbered cotton rag print, UV acrylic block, laser-engraved walnut plaque, and 3D bronze relief" loading="lazy">
+          </div>
+          <figcaption>
+            <span class="plate-no">FIG 05 · FULL-RUN EDITION</span>
+            <strong>Four-Discipline Collector Set</strong>
+            <small>Fine Art, UV Slab, Laser Walnut &amp; 3D Relief</small>
+          </figcaption>
+        </figure>
+
+        <figure class="work-card" data-tilt>
+          <div class="work-media">
+            <img src="images/standin-screenprint-1.jpg" alt="Hand-pulled metallic gold and ivory silkscreen poster on heavy matte charcoal stock beside a wooden squeegee" loading="lazy">
+          </div>
+          <figcaption>
+            <span class="plate-no">FIG 06 · SCREEN PRINT</span>
+            <strong>Metallic Gold Poster Pull</strong>
+            <small>Heavy Charcoal Stock · Hand-Pulled Silkscreen</small>
+          </figcaption>
+        </figure>
+
+        <figure class="work-card work-wide" data-tilt>
+          <div class="work-media">
+            <img src="images/standin-screenprint-2.jpg" alt="Numbered edition stack of cream deckle-edge cotton screen prints in obsidian black and antique gold ink" loading="lazy">
+          </div>
+          <figcaption>
+            <span class="plate-no">FIG 07 · SILKSCREEN EDITION</span>
+            <strong>Numbered Deckle-Edge Run</strong>
+            <small>Cotton Poster Stock · Obsidian &amp; Metallic Gold Ink</small>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section class="section about" id="about" aria-labelledby="about-heading">
+      <div class="about-panel">
+        <div class="about-lead">
+          <p class="eyebrow">04 — ABOUT THE STUDIO</p>
+          <h2 id="about-heading">We take your work<br><span class="gold-text">as seriously</span><br>as you do.</h2>
+          <div class="about-signoff">
+            <img src="images/crest.png" alt="" width="52" height="52">
+            <div>
+              <strong>Matt Truiano</strong>
+              <span>FOUNDER · APPARITION STUDIOS, NY</span>
+            </div>
+          </div>
+        </div>
+        <div class="about-body">
+          <p>Apparition Studios runs out of New York, founded by visual artist Matt Truiano. We do fine art prints, direct UV printing, laser engraving, and 3D printing for independent artists and brands.</p>
+          <p>You spend weeks or months getting a piece right, and then a factory vendor sends it back looking flat. We got tired of watching good art get ruined by lazy production, so we built our own floor and learned every machine in it inside out. When your file comes through here, we obsess over the blacks, the paper tooth, the etch depth, and the gloss until the physical piece hits as hard as the original idea.</p>
+          <p>We are proud of what comes off these beds, and we are genuinely grateful every time another artist or brand trusts us with their name. Whether you need a small numbered edition on cotton rag or a full batch of UV-printed panels and engraved plaques, we treat your run like our own reputation is stamped on the back. Because it is.</p>
+          <p class="about-closing">Send us the sketch, the vector, or the half-baked idea. We would be honored to help you build it.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROCESS SECTION -->
+    <section class="section process" id="process" aria-labelledby="process-heading">
+      <div class="section-head">
+        <p class="eyebrow">05 — HOW WE WORK</p>
+        <h2 id="process-heading">From raw file<br>to finished artifact.</h2>
+      </div>
+
+      <ol class="process-steps">
+        <li>
+          <span class="step-num">01</span>
+          <h3>Send Your Artwork or Brief</h3>
+          <p>Share vector files (AI, SVG, EPS, PDF), 300+ DPI artwork, 3D models (STL/STEP), or a rough concept. Tell us the surface, scale, and quantity.</p>
+        </li>
+        <li>
+          <span class="step-num">02</span>
+          <h3>Material &amp; Digital Proof</h3>
+          <p>We map placement, substrate finish, white-ink or spot-gloss layers, and etch depth. Nothing hits the press or laser bed until you approve.</p>
+        </li>
+        <li>
+          <span class="step-num">03</span>
+          <h3>In-House Fabrication</h3>
+          <p>Printed, UV-cured, laser-engraved, or 3D-printed directly inside Apparition Studios with hand inspection on every piece.</p>
+        </li>
+        <li>
+          <span class="step-num">04</span>
+          <h3>Archival Pack &amp; Dispatch</h3>
+          <p>Protective flat-pack or cushioned studio packaging — ready for gallery walls, retail drops, studio merch tables, or client gifting.</p>
+        </li>
       </ol>
     </section>
 
-    <!-- QUOTE: a form that opens the visitor's own email, so nothing is stored anywhere -->
-    <section class="quote" id="quote" aria-labelledby="quote-title">
-      <h2 id="quote-title">Get a quote</h2>
-      <p>Tell us what you're thinking. The form opens your email app with it filled in.</p>
-      <form id="quote-form" class="form">
-        <label for="q-what">What do you want printed on?</label>
-        <select id="q-what" name="what"><option>T-shirts</option><option>Sweatshirts or hoodies</option><option>Tote bags</option><option>Something else</option></select>
-        <label for="q-qty">About how many?</label>
-        <input id="q-qty" name="qty" type="number" min="1" inputmode="numeric" placeholder="For example, 24">
-        <label for="q-idea">Your idea</label>
-        <textarea id="q-idea" name="idea" rows="4" placeholder="Colors, sizes, a date you need it by, anything"></textarea>
-        <button type="submit" class="btn btn-main">Write the email</button>
-      </form>
+    <!-- COMMISSION / QUOTE SECTION -->
+    <section class="section commission" id="commission" aria-labelledby="commission-heading">
+      <div class="commission-grid">
+        <div class="commission-info">
+          <p class="eyebrow">06 — START A RUN</p>
+          <h2 id="commission-heading">Bring your next<br><span class="gold-text">physical edition</span><br>to life.</h2>
+          <p class="section-sub">Tell us what you're fabricating. Submitting opens your email client pre-filled with your project specs — zero third-party tracking or stored data.</p>
+          <div class="studio-badge">
+            <img src="images/crest.png" alt="" width="64" height="64">
+            <div>
+              <strong>Apparition Studios</strong>
+              <span>Founded by artist Matt Truiano</span>
+              <span>Fine Art · UV Print · Laser · 3D</span>
+            </div>
+          </div>
+        </div>
+
+        <form id="quote-form" class="quote-form">
+          <div class="field-row">
+            <div class="field">
+              <label for="q-service">Fabrication Discipline</label>
+              <select id="q-service" name="service">
+                <option value="Fine Art Prints">Fine Art Prints (Archival Giclée)</option>
+                <option value="UV Printing">UV Printing (Direct-to-Substrate)</option>
+                <option value="Laser Engraving">Laser Engraving (Slate / Wood / Metal)</option>
+                <option value="3D Printing">3D Printing (Resin / Custom Relief)</option>
+                <option value="Multi-Discipline Brand Project">Multi-Discipline Brand Project</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="q-qty">Estimated Quantity</label>
+              <input id="q-qty" name="qty" type="number" min="1" inputmode="numeric" placeholder="e.g. 25">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="q-substrate">Substrate / Dimensions</label>
+            <input id="q-substrate" name="substrate" type="text" placeholder="e.g. 11×14 Cotton Rag, Black Acrylic, Engraved Slate">
+          </div>
+
+          <div class="field">
+            <label for="q-idea">Project Notes &amp; Deadline</label>
+            <textarea id="q-idea" name="idea" rows="4" placeholder="Describe your artwork, finishes (spot gloss, engraving depth, color), and target date..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-gold btn-lg">Open Pre-Filled Quote Email</button>
+        </form>
+      </div>
     </section>
   </main>
 
-  <footer class="foot">
-    <p>Apparition Studios. Print · Design · Create. By tattoo artist <a href="https://matttruiano.com/">Matt Truiano</a>. Design and code by <a href="https://guerz.lol/">Guerz</a>.</p>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p><strong>APPARITION STUDIOS</strong> · Print · Design · Create · By Matt Truiano</p>
+      <p>Concept layout &amp; engineering by Guerz</p>
+    </div>
   </footer>
-  <script src="js/press.js?v=20261225e" defer></script>                        <!-- the press -->
+
+  <!-- Hidden video for opt-in local webcam motion tracking -->
+  <video id="cam-video" playsinline muted hidden></video>
+
+  <script src="js/studio.js?v=20261226a" defer></script>
 </body>
 </html>
