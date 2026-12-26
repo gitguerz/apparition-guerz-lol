@@ -1,37 +1,39 @@
 /* ==========================================================================
-   APPARITION STUDIOS — Interactive Engine
-   1. Real-Time 3D-Projected Gaussian Splatter Field (Anisotropic Elliptical Kernels)
-   2. Dual Motion Tracking (Pointer + Gyroscope + Opt-In Local Webcam Optical Flow)
-   3. Non-Apparel Fabrication Proof Lab (Fine Art, UV Print, Laser Engraving, 3D Relief)
+   APPARITION STUDIOS — Spatial Engine (Head Tracking + 3D Gaussian Splatting)
+   1. Volumetric 3D-Projected Anisotropic Gaussian Splatter Field (300 splats)
+   2. Real-Time Head-Tracking Camera (Skin/Motion Centroid + Z-Depth) + Pointer/Gyro
+   3. Non-Apparel Fabrication Proof Lab (Fine Art, UV Print, Laser, 3D Relief)
    ========================================================================== */
 
 (() => {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Shared motion tracking state (normalized -1..1)
   const motion = {
     targetX: 0,
     targetY: 0,
+    targetZ: 0, // estimated proximity/depth (-1..1) from head tracking
     x: 0,
     y: 0,
+    z: 0,
     vx: 0,
     vy: 0,
     energy: 0,
-    camActive: false,
+    headActive: false,
     scrollRatio: 0,
-    uvAccent: 0 // 0..1 shifts subtle UV-violet splats when UV Printing is active
+    uvAccent: 0
   };
 
   const readoutEl = document.getElementById('motion-readout');
   const emblemOrbit = document.getElementById('emblem-orbit');
+  const heroCopy = document.querySelector('.hero-copy');
   const proofObject = document.getElementById('proof-object');
   const proofSpecular = document.getElementById('proof-specular');
 
   /* ========================================================================
-     1. MOTION TRACKING (Pointer + DeviceOrientation + Optional Webcam Flow)
+     1. HEAD TRACKING (Local Webcam Centroid + Z-Scale) + POINTER / GYRO
      ======================================================================== */
   window.addEventListener('pointermove', (e) => {
-    if (motion.camActive) return;
+    if (motion.headActive) return;
     const nx = (e.clientX / window.innerWidth) * 2 - 1;
     const ny = (e.clientY / window.innerHeight) * 2 - 1;
     motion.vx = (nx - motion.targetX) * 6;
@@ -42,9 +44,9 @@
   }, { passive: true });
 
   window.addEventListener('deviceorientation', (e) => {
-    if (motion.camActive || e.gamma == null || e.beta == null) return;
-    motion.targetX = Math.max(-1, Math.min(1, e.gamma / 35));
-    motion.targetY = Math.max(-1, Math.min(1, (e.beta - 45) / 35));
+    if (motion.headActive || e.gamma == null || e.beta == null) return;
+    motion.targetX = Math.max(-1, Math.min(1, e.gamma / 32));
+    motion.targetY = Math.max(-1, Math.min(1, (e.beta - 45) / 32));
   }, { passive: true });
 
   window.addEventListener('scroll', () => {
@@ -52,127 +54,149 @@
     motion.scrollRatio = window.scrollY / maxScroll;
   }, { passive: true });
 
-  // Optional 100% local webcam optical-flow / centroid motion tracking
   const camBtn = document.getElementById('cam-track-btn');
   const camLabel = document.getElementById('cam-track-label');
   const camVideo = document.getElementById('cam-video');
   const flowCanvas = document.createElement('canvas');
-  flowCanvas.width = 64;
-  flowCanvas.height = 48;
+  flowCanvas.width = 80;
+  flowCanvas.height = 60;
   const flowCtx = flowCanvas.getContext('2d', { willReadFrequently: true });
   let prevFrame = null;
   let camStream = null;
+  let baseHeadSpan = 0;
 
-  async function toggleCamTracking() {
-    if (motion.camActive) {
-      stopCamTracking();
+  async function toggleHeadTracking() {
+    if (motion.headActive) {
+      stopHeadTracking();
       return;
     }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      camLabel.textContent = 'CAM UNAVAILABLE';
+      if (camLabel) camLabel.textContent = 'HEAD TRACK N/A';
       return;
     }
     try {
-      camLabel.textContent = 'CAM STARTING...';
+      if (camLabel) camLabel.textContent = 'CALIBRATING...';
       camStream = await navigator.mediaDevices.getUserMedia({
         video: { width: 160, height: 120, facingMode: 'user' },
         audio: false
       });
       camVideo.srcObject = camStream;
       await camVideo.play();
-      motion.camActive = true;
+      motion.headActive = true;
       prevFrame = null;
-      camBtn.setAttribute('aria-pressed', 'true');
-      camLabel.textContent = 'CAM TRACK: LIVE';
+      baseHeadSpan = 0;
+      camBtn?.setAttribute('aria-pressed', 'true');
+      if (camLabel) camLabel.textContent = 'HEAD TRACK: LIVE';
     } catch {
-      camLabel.textContent = 'CAM DENIED';
+      if (camLabel) camLabel.textContent = 'CAM DENIED';
       setTimeout(() => {
-        if (!motion.camActive) camLabel.textContent = 'CAM TRACK: OFF';
+        if (!motion.headActive && camLabel) camLabel.textContent = 'HEAD TRACK: OFF';
       }, 2200);
     }
   }
 
-  function stopCamTracking() {
-    motion.camActive = false;
+  function stopHeadTracking() {
+    motion.headActive = false;
+    motion.targetZ = 0;
     prevFrame = null;
+    baseHeadSpan = 0;
     if (camStream) {
       camStream.getTracks().forEach((t) => t.stop());
       camStream = null;
     }
     camVideo.srcObject = null;
-    camBtn.setAttribute('aria-pressed', 'false');
-    camLabel.textContent = 'CAM TRACK: OFF';
+    camBtn?.setAttribute('aria-pressed', 'false');
+    if (camLabel) camLabel.textContent = 'HEAD TRACK: OFF';
   }
 
-  camBtn?.addEventListener('click', toggleCamTracking);
+  camBtn?.addEventListener('click', toggleHeadTracking);
 
-  function sampleWebcamMotion() {
-    if (!motion.camActive || camVideo.readyState < 2) return;
-    flowCtx.drawImage(camVideo, 0, 0, flowCanvas.width, flowCanvas.height);
-    const curr = flowCtx.getImageData(0, 0, flowCanvas.width, flowCanvas.height).data;
-    if (prevFrame) {
-      let sumX = 0;
-      let sumY = 0;
-      let weight = 0;
-      const w = flowCanvas.width;
-      const h = flowCanvas.height;
-      for (let y = 0; y < h; y += 2) {
-        for (let x = 0; x < w; x += 2) {
-          const i = (y * w + x) * 4;
-          const diff =
-            Math.abs(curr[i] - prevFrame[i]) +
-            Math.abs(curr[i + 1] - prevFrame[i + 1]) +
-            Math.abs(curr[i + 2] - prevFrame[i + 2]);
-          if (diff > 55) {
-            // Mirror X so moving right shifts camera right naturally
-            const mx = 1 - x / w;
-            const my = y / h;
-            sumX += mx * diff;
-            sumY += my * diff;
-            weight += diff;
-          }
+  // Combines YCbCr skin-region centroid (works even when holding your head still!)
+  // with frame-difference motion energy for rock-solid, zero-dependency head tracking.
+  function sampleHeadTracking() {
+    if (!motion.headActive || camVideo.readyState < 2) return;
+    const w = flowCanvas.width;
+    const h = flowCanvas.height;
+    flowCtx.drawImage(camVideo, 0, 0, w, h);
+    const curr = flowCtx.getImageData(0, 0, w, h).data;
+
+    let skinX = 0, skinY = 0, skinCount = 0;
+    let minX = w, maxX = 0;
+    let diffEnergy = 0;
+
+    for (let y = 4; y < h - 6; y += 2) {
+      for (let x = 6; x < w - 6; x += 2) {
+        const i = (y * w + x) * 4;
+        const r = curr[i], g = curr[i + 1], b = curr[i + 2];
+
+        // YCbCr chromaticity test (broadly inclusive across skin tones under studio lighting)
+        const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+        const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+        const yLum = 0.299 * r + 0.587 * g + 0.114 * b;
+
+        if (yLum > 42 && cb >= 77 && cb <= 129 && cr >= 131 && cr <= 176) {
+          const mx = 1 - x / w; // mirror X for natural parallax window feel
+          const my = y / h;
+          skinX += mx;
+          skinY += my;
+          skinCount++;
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+        }
+
+        if (prevFrame) {
+          const d = Math.abs(r - prevFrame[i]) + Math.abs(g - prevFrame[i + 1]) + Math.abs(b - prevFrame[i + 2]);
+          if (d > 50) diffEnergy += d;
         }
       }
-      if (weight > 1200) {
-        const cx = (sumX / weight) * 2 - 1;
-        const cy = (sumY / weight) * 2 - 1;
-        motion.targetX = motion.targetX * 0.65 + cx * 0.35;
-        motion.targetY = motion.targetY * 0.65 + cy * 0.35;
-        motion.energy = Math.min(1, motion.energy + Math.min(0.45, weight / 65000));
-      }
+    }
+
+    if (skinCount > 18) {
+      const cx = (skinX / skinCount) * 2 - 1;
+      const cy = (skinY / skinCount) * 2 - 1;
+      // Amplify head shift subtly so natural leaning creates crisp 3D parallax
+      motion.targetX = motion.targetX * 0.62 + Math.max(-1, Math.min(1, cx * 1.65)) * 0.38;
+      motion.targetY = motion.targetY * 0.62 + Math.max(-1, Math.min(1, cy * 1.55)) * 0.38;
+
+      const span = Math.max(8, maxX - minX);
+      if (!baseHeadSpan) baseHeadSpan = span;
+      const zDelta = (span - baseHeadSpan) / baseHeadSpan;
+      motion.targetZ = motion.targetZ * 0.8 + Math.max(-0.8, Math.min(0.8, zDelta * 1.8)) * 0.2;
+    }
+
+    if (diffEnergy > 2400) {
+      motion.energy = Math.min(1, motion.energy + Math.min(0.42, diffEnergy / 70000));
     }
     prevFrame = new Uint8ClampedArray(curr);
   }
 
   /* ========================================================================
-     2. 3D-PROJECTED GAUSSIAN SPLATTER ENGINE
+     2. VOLUMETRIC 3D-PROJECTED GAUSSIAN SPLATTER FIELD
      ======================================================================== */
   const splatCanvas = document.getElementById('splat-canvas');
   const sctx = splatCanvas.getContext('2d');
-  const SPLAT_COUNT = prefersReducedMotion ? 70 : 220;
+  const SPLAT_COUNT = prefersReducedMotion ? 80 : 300;
 
-  // Palette derived from the Apparition Studios crest + subtle UV curing violet
   const SPLAT_COLORS = [
     [229, 179, 99],  // burnished gold
-    [246, 216, 156], // champagne gold
-    [184, 130, 59],  // antique brass
-    [132, 86, 36],   // deep bronze
-    [242, 233, 218]  // warm bone
+    [247, 220, 166], // champagne gold
+    [180, 126, 55],  // antique brass
+    [126, 80, 32],   // oxidized bronze
+    [244, 236, 224]  // raw bone
   ];
 
-  // Pre-generate an offscreen soft Gaussian kernel sprite for silky 60fps splatting
   function createGaussianSprite(r, g, b) {
-    const size = 96;
+    const size = 112;
     const c = document.createElement('canvas');
     c.width = size;
     c.height = size;
     const ctx = c.getContext('2d');
     const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-    // True Gaussian-style falloff: exp(-r^2 / (2 * sigma^2))
-    grad.addColorStop(0.0, `rgba(${r},${g},${b},0.92)`);
-    grad.addColorStop(0.22, `rgba(${r},${g},${b},0.58)`);
-    grad.addColorStop(0.5, `rgba(${r},${g},${b},0.18)`);
-    grad.addColorStop(0.78, `rgba(${r},${g},${b},0.03)`);
+    // Authentic Gaussian falloff kernel exp(-r^2 / 2*sigma^2)
+    grad.addColorStop(0.0, `rgba(${r},${g},${b},0.95)`);
+    grad.addColorStop(0.18, `rgba(${r},${g},${b},0.64)`);
+    grad.addColorStop(0.45, `rgba(${r},${g},${b},0.20)`);
+    grad.addColorStop(0.76, `rgba(${r},${g},${b},0.035)`);
     grad.addColorStop(1.0, `rgba(${r},${g},${b},0)`);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
@@ -184,21 +208,23 @@
 
   const splats = [];
   for (let i = 0; i < SPLAT_COUNT; i++) {
-    // Cluster splats in an organic sculptural torus / filigree cloud
-    const u = Math.random() * Math.PI * 2;
-    const v = (Math.random() - 0.5) * Math.PI;
-    const radius = 0.55 + Math.random() * 1.15;
+    // Sculptural Art Nouveau double-helix / torus filigree cloud
+    const tNorm = i / SPLAT_COUNT;
+    const u = tNorm * Math.PI * 6 + (Math.random() - 0.5) * 0.65;
+    const tube = 0.28 + Math.random() * 0.55;
+    const v = Math.random() * Math.PI * 2;
+    const R = 1.05 + Math.sin(u * 0.5) * 0.22;
     splats.push({
-      x: Math.cos(u) * Math.cos(v) * radius * 1.35,
-      y: Math.sin(v) * radius * 0.95,
-      z: Math.sin(u) * Math.cos(v) * radius,
-      rx: 18 + Math.random() * 68,       // major Gaussian axis
-      ry: 7 + Math.random() * 26,        // minor Gaussian axis (anisotropic)
+      x: (R + tube * Math.cos(v)) * Math.cos(u) * 1.18,
+      y: (tube * Math.sin(v) + Math.cos(u * 0.5) * 0.35) * 1.05,
+      z: (R + tube * Math.cos(v)) * Math.sin(u),
+      rx: 16 + Math.random() * 74,
+      ry: 5 + Math.random() * 24,
       angle: Math.random() * Math.PI,
-      spin: (Math.random() - 0.5) * 0.004,
-      alpha: 0.06 + Math.random() * 0.24,
+      spin: (Math.random() - 0.5) * 0.0045,
+      alpha: 0.055 + Math.random() * 0.24,
       spriteIdx: i % goldSprites.length,
-      isUvCandidate: i % 9 === 0,
+      isUvCandidate: i % 8 === 0,
       phase: Math.random() * Math.PI * 2
     });
   }
@@ -219,86 +245,87 @@
   let frame = 0;
   function renderLoop(now) {
     frame++;
-    const t = now * 0.00045;
+    const t = now * 0.00042;
 
-    if (motion.camActive && frame % 3 === 0) {
-      sampleWebcamMotion();
+    if (motion.headActive && frame % 2 === 0) {
+      sampleHeadTracking();
     }
 
-    // Smooth critically-damped tracking interpolation
-    motion.x += (motion.targetX - motion.x) * 0.075;
-    motion.y += (motion.targetY - motion.y) * 0.075;
-    motion.energy *= 0.94;
+    motion.x += (motion.targetX - motion.x) * 0.085;
+    motion.y += (motion.targetY - motion.y) * 0.085;
+    motion.z += (motion.targetZ - motion.z) * 0.07;
+    motion.energy *= 0.935;
 
-    // Update HUD coordinate readout
-    if (readoutEl && frame % 6 === 0) {
-      const modeTag = motion.camActive ? 'CAM' : 'TRK';
-      readoutEl.textContent = `${modeTag} X:${motion.x.toFixed(2)} Y:${motion.y.toFixed(2)} · SPLAT:${SPLAT_COUNT}`;
+    if (readoutEl && frame % 5 === 0) {
+      const modeTag = motion.headActive ? 'HEAD' : 'TRK';
+      readoutEl.textContent = `${modeTag} X:${motion.x.toFixed(2)} Y:${motion.y.toFixed(2)} Z:${motion.z.toFixed(2)} · SPLAT:${SPLAT_COUNT}`;
     }
 
-    // Apply 3D spatial tracking to Hero Crest & Proof Bench
+    // Apply spatial head-tracked parallax to Hero Crest, Editorial Headline, and Proof Bench
     if (!prefersReducedMotion) {
       if (emblemOrbit) {
-        const rotY = motion.x * 14;
-        const rotX = -motion.y * 12;
-        emblemOrbit.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
-        emblemOrbit.style.setProperty('--mx', `${(50 + motion.x * 35).toFixed(1)}%`);
-        emblemOrbit.style.setProperty('--my', `${(50 + motion.y * 35).toFixed(1)}%`);
+        const rotY = motion.x * 16;
+        const rotX = -motion.y * 14;
+        const tz = motion.z * 28;
+        emblemOrbit.style.transform = `translate3d(${(motion.x * -14).toFixed(1)}px, ${(motion.y * -10).toFixed(1)}px, ${tz.toFixed(1)}px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+        emblemOrbit.style.setProperty('--mx', `${(50 + motion.x * 38).toFixed(1)}%`);
+        emblemOrbit.style.setProperty('--my', `${(50 + motion.y * 38).toFixed(1)}%`);
+      }
+      if (heroCopy) {
+        heroCopy.style.transform = `translate3d(${(motion.x * 8).toFixed(1)}px, ${(motion.y * 6).toFixed(1)}px, 0)`;
       }
       if (proofObject) {
-        const pRotY = motion.x * 9;
-        const pRotX = -motion.y * 7;
+        const pRotY = motion.x * 11;
+        const pRotX = -motion.y * 9;
         proofObject.style.transform = `rotateX(${pRotX.toFixed(2)}deg) rotateY(${pRotY.toFixed(2)}deg)`;
       }
       if (proofSpecular) {
-        proofSpecular.style.setProperty('--sx', `${(50 + motion.x * 42).toFixed(1)}%`);
-        proofSpecular.style.setProperty('--sy', `${(40 + motion.y * 42).toFixed(1)}%`);
+        proofSpecular.style.setProperty('--sx', `${(50 + motion.x * 45).toFixed(1)}%`);
+        proofSpecular.style.setProperty('--sy', `${(40 + motion.y * 45).toFixed(1)}%`);
       }
     }
 
-    // Clear with deep obsidian
     sctx.globalCompositeOperation = 'source-over';
     sctx.fillStyle = '#070605';
     sctx.fillRect(0, 0, cw, ch);
 
-    // Camera yaw/pitch driven by motion tracking + gentle drift + scroll
-    const yaw = (prefersReducedMotion ? 0 : t * 0.55) + motion.x * 0.55 + motion.scrollRatio * 1.4;
-    const pitch = motion.y * 0.42 + Math.sin(t * 0.7) * 0.08;
+    const yaw = (prefersReducedMotion ? 0 : t * 0.48) + motion.x * 0.68 + motion.scrollRatio * 1.5;
+    const pitch = motion.y * 0.52 + Math.sin(t * 0.65) * 0.07;
+    const camZ = 2.75 - motion.z * 0.55;
     const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
     const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
 
-    const focal = Math.min(cw, ch) * 0.85;
+    const focal = Math.min(cw, ch) * 0.88;
     const projected = [];
 
     for (let i = 0; i < splats.length; i++) {
       const p = splats[i];
-      // Subtle organic breathing & motion energy expansion
-      const pulse = 1 + Math.sin(t * 2 + p.phase) * 0.04 + motion.energy * 0.14;
+      const pulse = 1 + Math.sin(t * 2.1 + p.phase) * 0.045 + motion.energy * 0.16;
       const px = p.x * pulse;
       const py = p.y * pulse;
       const pz = p.z * pulse;
 
-      // Rotate Y then X
       const x1 = px * cosY - pz * sinY;
       const z1 = px * sinY + pz * cosY;
       const y2 = py * cosP - z1 * sinP;
-      const z2 = py * sinP + z1 * cosP + 2.65;
+      const z2 = py * sinP + z1 * cosP + camZ;
 
-      if (z2 < 0.3) continue;
-      const scale = focal / (z2 * 340);
+      if (z2 < 0.35) continue;
+      const scale = focal / (z2 * 330);
+      // Depth-of-field covariance dilation for splats far from focal plane
+      const dof = 1 + Math.abs(z2 - 2.6) * 0.16;
       projected.push({
-        sx: cw * 0.58 + x1 * focal * 0.45 / z2,
-        sy: ch * 0.48 + y2 * focal * 0.45 / z2,
+        sx: cw * 0.58 + (x1 * focal * 0.46) / z2,
+        sy: ch * 0.48 + (y2 * focal * 0.46) / z2,
         z: z2,
-        rx: p.rx * scale,
-        ry: p.ry * scale,
-        angle: p.angle + t * p.spin * 60 + motion.x * 0.3,
-        alpha: p.alpha * Math.min(1, 1.9 / z2) * (1 + motion.energy * 0.55),
+        rx: p.rx * scale * dof,
+        ry: p.ry * scale * dof,
+        angle: p.angle + t * p.spin * 60 + motion.x * 0.35,
+        alpha: p.alpha * Math.min(1, 2.0 / z2) * (1 + motion.energy * 0.55),
         sprite: (p.isUvCandidate && motion.uvAccent > 0.2) ? uvSprite : goldSprites[p.spriteIdx]
       });
     }
 
-    // Back-to-front depth sort (authentic Gaussian Splatting compositing order)
     projected.sort((a, b) => b.z - a.z);
 
     sctx.globalCompositeOperation = 'lighter';
@@ -317,7 +344,7 @@
   requestAnimationFrame(renderLoop);
 
   /* ========================================================================
-     3. INTERACTIVE FABRICATION PROOF LAB (NO T-SHIRTS!)
+     3. INTERACTIVE FABRICATION PROOF LAB (NO T-SHIRTS)
      ======================================================================== */
   const proofCanvas = document.getElementById('proof-canvas');
   const pctx = proofCanvas.getContext('2d');
@@ -373,7 +400,6 @@
     artName: 'Apparition Crest'
   };
 
-  // Offscreen canvas for Laser Engraving / 3D Relief pixel shader pass
   const fxCanvas = document.createElement('canvas');
   const fxCtx = fxCanvas.getContext('2d', { willReadFrequently: true });
 
@@ -395,37 +421,29 @@
 
     pctx.clearRect(0, 0, W, H);
 
-    // 1. Substrate base gradient
     const bgGrad = pctx.createLinearGradient(0, 0, W, H);
     bgGrad.addColorStop(0, pal.bg);
     bgGrad.addColorStop(1, pal.bg2);
     pctx.fillStyle = bgGrad;
     pctx.fillRect(0, 0, W, H);
 
-    // 2. Medium-specific physical framing & texture
     if (labState.medium === 'fine-art') {
-      // Gallery frame outer border
       pctx.fillStyle = '#0c0907';
       pctx.fillRect(0, 0, W, H);
-      // Thin gold inner fillet
       pctx.strokeStyle = 'rgba(229, 179, 99, 0.55)';
       pctx.lineWidth = 3;
       pctx.strokeRect(32, 32, W - 64, H - 64);
-      // Museum mat board
       pctx.fillStyle = labState.finish === 'obsidian' ? '#16120e' : pal.mat;
       pctx.fillRect(40, 40, W - 80, H - 80);
-      // Recessed bevel window
       pctx.fillStyle = pal.bg;
       pctx.fillRect(92, 92, W - 184, H - 220);
       pctx.strokeStyle = 'rgba(229, 179, 99, 0.25)';
       pctx.lineWidth = 2;
       pctx.strokeRect(92, 92, W - 184, H - 220);
     } else if (labState.medium === 'uv-print') {
-      // Glossy beveled acrylic block edge
       pctx.strokeStyle = 'rgba(139, 107, 255, 0.35)';
       pctx.lineWidth = 4;
       pctx.strokeRect(18, 18, W - 36, H - 36);
-      // Subtle diagonal glass refraction stripe
       const sheen = pctx.createLinearGradient(0, 0, W, H * 0.7);
       sheen.addColorStop(0, 'rgba(255,255,255,0.08)');
       sheen.addColorStop(0.35, 'rgba(139,107,255,0.04)');
@@ -433,7 +451,6 @@
       pctx.fillStyle = sheen;
       pctx.fillRect(18, 18, W - 36, H - 36);
     } else if (labState.medium === 'laser') {
-      // Subtle horizontal slate/wood grain striations
       pctx.strokeStyle = 'rgba(255,255,255,0.025)';
       pctx.lineWidth = 1;
       for (let y = 14; y < H; y += 6) {
@@ -442,7 +459,6 @@
         pctx.lineTo(W, y + Math.sin(y * 0.05) * 3);
         pctx.stroke();
       }
-      // Corner registration brass pins
       [[38, 38], [W - 38, 38], [38, H - 38], [W - 38, H - 38]].forEach(([px, py]) => {
         pctx.beginPath();
         pctx.arc(px, py, 7, 0, Math.PI * 2);
@@ -450,7 +466,6 @@
         pctx.fill();
       });
     } else if (labState.medium === 'print-3d') {
-      // Subtle additive layer lines (FDM/Resin studio build plate feel)
       pctx.strokeStyle = 'rgba(229, 179, 99, 0.05)';
       pctx.lineWidth = 1;
       for (let y = 0; y < H; y += 5) {
@@ -464,7 +479,6 @@
       pctx.strokeRect(24, 24, W - 48, H - 48);
     }
 
-    // 3. Draw artwork with medium-specific optical treatment
     if (labState.img) {
       const boxW = W - 210;
       const boxH = H - 270;
@@ -479,7 +493,6 @@
       const dy = (H - 110 - drawH) / 2;
 
       if (labState.medium === 'laser' || labState.medium === 'print-3d') {
-        // Process pixels into etched burnished gold / sculpted metallic relief
         const pw = Math.max(40, Math.round(drawW));
         const ph = Math.max(40, Math.round(drawH));
         fxCanvas.width = pw;
@@ -495,7 +508,6 @@
           if (a < 15) continue;
           const lum = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
           if (labState.medium === 'laser') {
-            // High-contrast laser etch
             const etch = Math.pow(lum, 0.85);
             if (isLightSubstrate) {
               d[i] = 35 + etch * 35;
@@ -509,7 +521,6 @@
               d[i + 3] = Math.round(Math.min(1, etch * 1.15) * a);
             }
           } else {
-            // 3D Sculpted metallic bronze relief with quantized contour bands
             const bands = Math.round(lum * 7) / 7;
             d[i] = 95 + bands * 155;
             d[i + 1] = 66 + bands * 135;
@@ -520,7 +531,6 @@
 
         pctx.save();
         if (labState.medium === 'print-3d') {
-          // Extruded 3D drop layers for physical relief depth
           for (let step = 8; step >= 1; step--) {
             pctx.globalAlpha = 0.22;
             pctx.drawImage(fxCanvas, dx + step * 1.4, dy + step * 1.6, drawW, drawH);
@@ -534,7 +544,6 @@
         pctx.drawImage(fxCanvas, dx, dy, drawW, drawH);
         pctx.restore();
       } else {
-        // Fine Art or UV Print (full rich color)
         pctx.save();
         if (labState.medium === 'uv-print') {
           pctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
@@ -542,7 +551,6 @@
           pctx.shadowOffsetY = 8;
         }
         pctx.drawImage(labState.img, dx, dy, drawW, drawH);
-        // UV spot-gloss highlight rim
         if (labState.medium === 'uv-print') {
           pctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
           pctx.lineWidth = 1.5;
@@ -552,11 +560,10 @@
       }
     }
 
-    // 4. Edition Stamp / Brand Mark Footer
     pctx.save();
     pctx.fillStyle = pal.ink;
     pctx.globalAlpha = 0.85;
-    pctx.font = '400 18px "Space Mono", monospace';
+    pctx.font = '400 17px "SF Mono", "Menlo", monospace';
     pctx.textAlign = 'center';
     pctx.fillText((labState.edition || 'APPARITION STUDIOS').toUpperCase(), W / 2, H - 56);
     pctx.restore();
@@ -580,12 +587,10 @@
     btn.addEventListener('click', () => setMedium(btn.dataset.medium));
   });
 
-  // Discipline card quick-preview links
   document.querySelectorAll('[data-select-medium]').forEach((link) => {
     link.addEventListener('click', () => setMedium(link.dataset.selectMedium));
   });
 
-  // Substrate swatches
   document.querySelectorAll('.swatch').forEach((sw) => {
     sw.addEventListener('click', () => {
       labState.finish = sw.dataset.finish;
@@ -595,7 +600,6 @@
     });
   });
 
-  // Preset art chips
   document.querySelectorAll('.preset-chip').forEach((chip) => {
     chip.addEventListener('click', () => {
       document.querySelectorAll('.preset-chip').forEach((c) => c.classList.toggle('is-active', c === chip));
@@ -604,7 +608,6 @@
     });
   });
 
-  // File upload + drag & drop
   function handleFile(file) {
     if (!file || !file.type.startsWith('image/')) return;
     const reader = new FileReader();
@@ -646,11 +649,10 @@
     renderProof();
   });
 
-  // Animated Fabrication Pass (UV Cure / Laser Etch / Archival Print Sweep)
   function triggerFabricationPass() {
     if (!proofBeam) return;
     proofBeam.classList.remove('is-running', 'is-uv');
-    void proofBeam.offsetWidth; // restart animation
+    void proofBeam.offsetWidth;
     if (labState.medium === 'uv-print') proofBeam.classList.add('is-uv');
     proofBeam.classList.add('is-running');
 
@@ -662,7 +664,7 @@
     }[labState.medium];
 
     if (stageStatus) stageStatus.textContent = statusText;
-    motion.energy = 0.85; // pulse the Gaussian splat field during pass
+    motion.energy = 0.85;
 
     setTimeout(() => {
       if (stageStatus) stageStatus.textContent = 'PROOF READY';
@@ -671,7 +673,6 @@
 
   runPassBtn?.addEventListener('click', triggerFabricationPass);
 
-  // Pipe current Proof Lab configuration straight into the Quote Form
   sendProofBtn?.addEventListener('click', () => {
     const meta = MEDIUM_META[labState.medium];
     const svc = document.getElementById('q-service');
@@ -685,7 +686,6 @@
     document.getElementById('commission')?.scrollIntoView({ behavior: 'smooth' });
   });
 
-  // Quote Form mailto builder
   document.getElementById('quote-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const f = e.target;
@@ -699,6 +699,5 @@
     window.location.href = `mailto:matt@matttruiano.com?subject=${encodeURIComponent(`Apparition Studios Quote — ${f.service.value}`)}&body=${encodeURIComponent(body)}`;
   });
 
-  // Initialize Proof Lab with the official crest
   loadArtImage('images/crest.png', 'Apparition Crest');
 })();
