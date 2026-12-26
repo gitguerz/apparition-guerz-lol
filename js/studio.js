@@ -1,17 +1,26 @@
 /* ==========================================================================
-   APPARITION STUDIOS — Spatial Engine (Head Tracking + 3D Gaussian Splatting)
+   APPARITION STUDIOS — Spatial Engine & WCAG Accessible Interactions
    1. Volumetric 3D-Projected Anisotropic Gaussian Splatter Field (300 splats)
-   2. Real-Time Head-Tracking Camera (Skin/Motion Centroid + Z-Depth) + Pointer/Gyro
-   3. Non-Apparel Fabrication Proof Lab (Fine Art, UV Print, Laser, 3D Relief)
+   2. Real-Time Head-Tracking Camera (YCbCr Skin Centroid + Z-Depth) + Opt-In Prompt
+   3. Non-Apparel Fabrication Proof Lab (Full WAI-ARIA Keyboard + Screen Reader Support)
    ========================================================================== */
 
 (() => {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const announcer = document.getElementById('a11y-announcer');
+
+  function announce(msg) {
+    if (!announcer) return;
+    announcer.textContent = '';
+    requestAnimationFrame(() => {
+      announcer.textContent = msg;
+    });
+  }
 
   const motion = {
     targetX: 0,
     targetY: 0,
-    targetZ: 0, // estimated proximity/depth (-1..1) from head tracking
+    targetZ: 0,
     x: 0,
     y: 0,
     z: 0,
@@ -30,10 +39,10 @@
   const proofSpecular = document.getElementById('proof-specular');
 
   /* ========================================================================
-     1. HEAD TRACKING (Local Webcam Centroid + Z-Scale) + POINTER / GYRO
+     1. HEAD TRACKING (Local Webcam Centroid + Z-Scale) + OPT-IN PROMPT
      ======================================================================== */
   window.addEventListener('pointermove', (e) => {
-    if (motion.headActive) return;
+    if (motion.headActive || prefersReducedMotion) return;
     const nx = (e.clientX / window.innerWidth) * 2 - 1;
     const ny = (e.clientY / window.innerHeight) * 2 - 1;
     motion.vx = (nx - motion.targetX) * 6;
@@ -44,7 +53,7 @@
   }, { passive: true });
 
   window.addEventListener('deviceorientation', (e) => {
-    if (motion.headActive || e.gamma == null || e.beta == null) return;
+    if (motion.headActive || prefersReducedMotion || e.gamma == null || e.beta == null) return;
     motion.targetX = Math.max(-1, Math.min(1, e.gamma / 32));
     motion.targetY = Math.max(-1, Math.min(1, (e.beta - 45) / 32));
   }, { passive: true });
@@ -65,14 +74,12 @@
   let camStream = null;
   let baseHeadSpan = 0;
 
-  async function toggleHeadTracking() {
-    if (motion.headActive) {
-      stopHeadTracking();
-      return;
-    }
+  async function startHeadTracking() {
+    if (motion.headActive) return true;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       if (camLabel) camLabel.textContent = 'HEAD TRACK N/A';
-      return;
+      announce('Webcam head tracking is not available on this browser.');
+      return false;
     }
     try {
       if (camLabel) camLabel.textContent = 'CALIBRATING...';
@@ -87,11 +94,15 @@
       baseHeadSpan = 0;
       camBtn?.setAttribute('aria-pressed', 'true');
       if (camLabel) camLabel.textContent = 'HEAD TRACK: LIVE';
+      announce('3D head tracking enabled locally. No video or data is collected.');
+      return true;
     } catch {
       if (camLabel) camLabel.textContent = 'CAM DENIED';
+      announce('Camera access was declined. Head tracking remains off.');
       setTimeout(() => {
         if (!motion.headActive && camLabel) camLabel.textContent = 'HEAD TRACK: OFF';
       }, 2200);
+      return false;
     }
   }
 
@@ -107,12 +118,62 @@
     camVideo.srcObject = null;
     camBtn?.setAttribute('aria-pressed', 'false');
     if (camLabel) camLabel.textContent = 'HEAD TRACK: OFF';
+    announce('3D head tracking turned off.');
+  }
+
+  async function toggleHeadTracking() {
+    if (motion.headActive) {
+      stopHeadTracking();
+    } else {
+      await startHeadTracking();
+    }
   }
 
   camBtn?.addEventListener('click', toggleHeadTracking);
 
-  // Combines YCbCr skin-region centroid (works even when holding your head still!)
-  // with frame-difference motion energy for rock-solid, zero-dependency head tracking.
+  // Opt-in 3D Experience Prompt (Privacy-first, WCAG dialog compliant)
+  const htPrompt = document.getElementById('ht-prompt');
+  const htEnableBtn = document.getElementById('ht-prompt-enable');
+  const htDeclineBtn = document.getElementById('ht-prompt-decline');
+  const htCloseBtn = document.getElementById('ht-prompt-close');
+  const PROMPT_KEY = 'apparition_ht_prompt_dismissed';
+
+  function dismissPrompt(returnFocus) {
+    if (!htPrompt || htPrompt.hidden) return;
+    htPrompt.hidden = true;
+    try { sessionStorage.setItem(PROMPT_KEY, '1'); } catch {}
+    if (returnFocus) camBtn?.focus();
+  }
+
+  if (htPrompt && !prefersReducedMotion) {
+    let alreadyDismissed = false;
+    try { alreadyDismissed = sessionStorage.getItem(PROMPT_KEY) === '1'; } catch {}
+    if (!alreadyDismissed && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      setTimeout(() => {
+        if (!motion.headActive) {
+          htPrompt.hidden = false;
+        }
+      }, 950);
+    }
+  }
+
+  htEnableBtn?.addEventListener('click', async () => {
+    dismissPrompt(false);
+    await startHeadTracking();
+    camBtn?.focus();
+  });
+
+  htDeclineBtn?.addEventListener('click', () => dismissPrompt(false));
+  htCloseBtn?.addEventListener('click', () => dismissPrompt(false));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && htPrompt && !htPrompt.hidden) {
+      dismissPrompt(false);
+    }
+  });
+
+  // Combines YCbCr skin-region centroid (works even when holding your head still)
+  // with frame-difference motion energy for zero-dependency local head tracking.
   function sampleHeadTracking() {
     if (!motion.headActive || camVideo.readyState < 2) return;
     const w = flowCanvas.width;
@@ -129,13 +190,12 @@
         const i = (y * w + x) * 4;
         const r = curr[i], g = curr[i + 1], b = curr[i + 2];
 
-        // YCbCr chromaticity test (broadly inclusive across skin tones under studio lighting)
         const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
         const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
         const yLum = 0.299 * r + 0.587 * g + 0.114 * b;
 
         if (yLum > 42 && cb >= 77 && cb <= 129 && cr >= 131 && cr <= 176) {
-          const mx = 1 - x / w; // mirror X for natural parallax window feel
+          const mx = 1 - x / w;
           const my = y / h;
           skinX += mx;
           skinY += my;
@@ -154,7 +214,6 @@
     if (skinCount > 18) {
       const cx = (skinX / skinCount) * 2 - 1;
       const cy = (skinY / skinCount) * 2 - 1;
-      // Amplify head shift subtly so natural leaning creates crisp 3D parallax
       motion.targetX = motion.targetX * 0.62 + Math.max(-1, Math.min(1, cx * 1.65)) * 0.38;
       motion.targetY = motion.targetY * 0.62 + Math.max(-1, Math.min(1, cy * 1.55)) * 0.38;
 
@@ -178,11 +237,11 @@
   const SPLAT_COUNT = prefersReducedMotion ? 80 : 300;
 
   const SPLAT_COLORS = [
-    [229, 179, 99],  // burnished gold
-    [247, 220, 166], // champagne gold
-    [180, 126, 55],  // antique brass
-    [126, 80, 32],   // oxidized bronze
-    [244, 236, 224]  // raw bone
+    [229, 179, 99],
+    [247, 220, 166],
+    [180, 126, 55],
+    [126, 80, 32],
+    [244, 236, 224]
   ];
 
   function createGaussianSprite(r, g, b) {
@@ -192,7 +251,6 @@
     c.height = size;
     const ctx = c.getContext('2d');
     const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-    // Authentic Gaussian falloff kernel exp(-r^2 / 2*sigma^2)
     grad.addColorStop(0.0, `rgba(${r},${g},${b},0.95)`);
     grad.addColorStop(0.18, `rgba(${r},${g},${b},0.64)`);
     grad.addColorStop(0.45, `rgba(${r},${g},${b},0.20)`);
@@ -204,11 +262,10 @@
   }
 
   const goldSprites = SPLAT_COLORS.map(([r, g, b]) => createGaussianSprite(r, g, b));
-  const uvSprite = createGaussianSprite(139, 107, 255);
+  const uvSprite = createGaussianSprite(161, 136, 255);
 
   const splats = [];
   for (let i = 0; i < SPLAT_COUNT; i++) {
-    // Sculptural Art Nouveau double-helix / torus filigree cloud
     const tNorm = i / SPLAT_COUNT;
     const u = tNorm * Math.PI * 6 + (Math.random() - 0.5) * 0.65;
     const tube = 0.28 + Math.random() * 0.55;
@@ -238,7 +295,64 @@
     splatCanvas.width = Math.floor(cw * dpr);
     splatCanvas.height = Math.floor(ch * dpr);
     sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (prefersReducedMotion) drawSplatFrame(0);
   }
+
+  function drawSplatFrame(t) {
+    sctx.globalCompositeOperation = 'source-over';
+    sctx.fillStyle = '#070605';
+    sctx.fillRect(0, 0, cw, ch);
+
+    const yaw = (prefersReducedMotion ? 0.35 : t * 0.48) + motion.x * 0.68 + motion.scrollRatio * 1.5;
+    const pitch = motion.y * 0.52 + (prefersReducedMotion ? 0 : Math.sin(t * 0.65) * 0.07);
+    const camZ = 2.75 - motion.z * 0.55;
+    const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+    const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+
+    const focal = Math.min(cw, ch) * 0.88;
+    const projected = [];
+
+    for (let i = 0; i < splats.length; i++) {
+      const p = splats[i];
+      const pulse = prefersReducedMotion ? 1 : (1 + Math.sin(t * 2.1 + p.phase) * 0.045 + motion.energy * 0.16);
+      const px = p.x * pulse;
+      const py = p.y * pulse;
+      const pz = p.z * pulse;
+
+      const x1 = px * cosY - pz * sinY;
+      const z1 = px * sinY + pz * cosY;
+      const y2 = py * cosP - z1 * sinP;
+      const z2 = py * sinP + z1 * cosP + camZ;
+
+      if (z2 < 0.35) continue;
+      const scale = focal / (z2 * 330);
+      const dof = 1 + Math.abs(z2 - 2.6) * 0.16;
+      projected.push({
+        sx: cw * 0.58 + (x1 * focal * 0.46) / z2,
+        sy: ch * 0.48 + (y2 * focal * 0.46) / z2,
+        z: z2,
+        rx: p.rx * scale * dof,
+        ry: p.ry * scale * dof,
+        angle: p.angle + (prefersReducedMotion ? 0 : t * p.spin * 60 + motion.x * 0.35),
+        alpha: p.alpha * Math.min(1, 2.0 / z2) * (1 + motion.energy * 0.55),
+        sprite: (p.isUvCandidate && motion.uvAccent > 0.2) ? uvSprite : goldSprites[p.spriteIdx]
+      });
+    }
+
+    projected.sort((a, b) => b.z - a.z);
+
+    sctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < projected.length; i++) {
+      const g = projected[i];
+      sctx.save();
+      sctx.translate(g.sx, g.sy);
+      sctx.rotate(g.angle);
+      sctx.globalAlpha = g.alpha;
+      sctx.drawImage(g.sprite, -g.rx, -g.ry, g.rx * 2, g.ry * 2);
+      sctx.restore();
+    }
+  }
+
   resizeSplatCanvas();
   window.addEventListener('resize', resizeSplatCanvas);
 
@@ -261,7 +375,6 @@
       readoutEl.textContent = `${modeTag} X:${motion.x.toFixed(2)} Y:${motion.y.toFixed(2)} Z:${motion.z.toFixed(2)} · SPLAT:${SPLAT_COUNT}`;
     }
 
-    // Apply spatial head-tracked parallax to Hero Crest, Editorial Headline, and Proof Bench
     if (!prefersReducedMotion) {
       if (emblemOrbit) {
         const rotY = motion.x * 16;
@@ -285,68 +398,21 @@
       }
     }
 
-    sctx.globalCompositeOperation = 'source-over';
-    sctx.fillStyle = '#070605';
-    sctx.fillRect(0, 0, cw, ch);
-
-    const yaw = (prefersReducedMotion ? 0 : t * 0.48) + motion.x * 0.68 + motion.scrollRatio * 1.5;
-    const pitch = motion.y * 0.52 + Math.sin(t * 0.65) * 0.07;
-    const camZ = 2.75 - motion.z * 0.55;
-    const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
-    const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
-
-    const focal = Math.min(cw, ch) * 0.88;
-    const projected = [];
-
-    for (let i = 0; i < splats.length; i++) {
-      const p = splats[i];
-      const pulse = 1 + Math.sin(t * 2.1 + p.phase) * 0.045 + motion.energy * 0.16;
-      const px = p.x * pulse;
-      const py = p.y * pulse;
-      const pz = p.z * pulse;
-
-      const x1 = px * cosY - pz * sinY;
-      const z1 = px * sinY + pz * cosY;
-      const y2 = py * cosP - z1 * sinP;
-      const z2 = py * sinP + z1 * cosP + camZ;
-
-      if (z2 < 0.35) continue;
-      const scale = focal / (z2 * 330);
-      // Depth-of-field covariance dilation for splats far from focal plane
-      const dof = 1 + Math.abs(z2 - 2.6) * 0.16;
-      projected.push({
-        sx: cw * 0.58 + (x1 * focal * 0.46) / z2,
-        sy: ch * 0.48 + (y2 * focal * 0.46) / z2,
-        z: z2,
-        rx: p.rx * scale * dof,
-        ry: p.ry * scale * dof,
-        angle: p.angle + t * p.spin * 60 + motion.x * 0.35,
-        alpha: p.alpha * Math.min(1, 2.0 / z2) * (1 + motion.energy * 0.55),
-        sprite: (p.isUvCandidate && motion.uvAccent > 0.2) ? uvSprite : goldSprites[p.spriteIdx]
-      });
-    }
-
-    projected.sort((a, b) => b.z - a.z);
-
-    sctx.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < projected.length; i++) {
-      const g = projected[i];
-      sctx.save();
-      sctx.translate(g.sx, g.sy);
-      sctx.rotate(g.angle);
-      sctx.globalAlpha = g.alpha;
-      sctx.drawImage(g.sprite, -g.rx, -g.ry, g.rx * 2, g.ry * 2);
-      sctx.restore();
-    }
-
+    drawSplatFrame(t);
     requestAnimationFrame(renderLoop);
   }
-  requestAnimationFrame(renderLoop);
+
+  if (prefersReducedMotion) {
+    drawSplatFrame(0);
+  } else {
+    requestAnimationFrame(renderLoop);
+  }
 
   /* ========================================================================
-     3. INTERACTIVE FABRICATION PROOF LAB (NO T-SHIRTS)
+     3. INTERACTIVE FABRICATION PROOF LAB (WCAG KEYBOARD + ARIA COMPLIANT)
      ======================================================================== */
   const proofCanvas = document.getElementById('proof-canvas');
+  const proofPanel = document.getElementById('proof-panel');
   const pctx = proofCanvas.getContext('2d');
   const artUpload = document.getElementById('art-upload');
   const dropzone = document.getElementById('dropzone');
@@ -441,12 +507,12 @@
       pctx.lineWidth = 2;
       pctx.strokeRect(92, 92, W - 184, H - 220);
     } else if (labState.medium === 'uv-print') {
-      pctx.strokeStyle = 'rgba(139, 107, 255, 0.35)';
+      pctx.strokeStyle = 'rgba(161, 136, 255, 0.35)';
       pctx.lineWidth = 4;
       pctx.strokeRect(18, 18, W - 36, H - 36);
       const sheen = pctx.createLinearGradient(0, 0, W, H * 0.7);
       sheen.addColorStop(0, 'rgba(255,255,255,0.08)');
-      sheen.addColorStop(0.35, 'rgba(139,107,255,0.04)');
+      sheen.addColorStop(0.35, 'rgba(161,136,255,0.04)');
       sheen.addColorStop(0.5, 'rgba(255,255,255,0)');
       pctx.fillStyle = sheen;
       pctx.fillRect(18, 18, W - 36, H - 36);
@@ -569,40 +635,85 @@
     pctx.restore();
   }
 
-  function setMedium(mediumKey) {
+  const mediumTabs = Array.from(document.querySelectorAll('.medium-tab'));
+
+  function setMedium(mediumKey, focusTab = false) {
     if (!MEDIUM_META[mediumKey]) return;
     labState.medium = mediumKey;
     motion.uvAccent = mediumKey === 'uv-print' ? 1 : 0;
 
-    document.querySelectorAll('.medium-tab').forEach((btn) => {
+    mediumTabs.forEach((btn) => {
       const active = btn.dataset.medium === mediumKey;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-selected', String(active));
+      btn.setAttribute('tabindex', active ? '0' : '-1');
+      if (active) {
+        if (proofPanel) proofPanel.setAttribute('aria-labelledby', btn.id);
+        if (focusTab) btn.focus();
+      }
     });
     if (stageSpec) stageSpec.textContent = `MEDIUM: ${MEDIUM_META[mediumKey].label}`;
+    announce(`Selected ${MEDIUM_META[mediumKey].serviceOption} preview.`);
     renderProof();
   }
 
-  document.querySelectorAll('.medium-tab').forEach((btn) => {
+  mediumTabs.forEach((btn, idx) => {
     btn.addEventListener('click', () => setMedium(btn.dataset.medium));
+    btn.addEventListener('keydown', (e) => {
+      let next = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (idx + 1) % mediumTabs.length;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (idx - 1 + mediumTabs.length) % mediumTabs.length;
+      if (e.key === 'Home') next = 0;
+      if (e.key === 'End') next = mediumTabs.length - 1;
+      if (next !== null) {
+        e.preventDefault();
+        setMedium(mediumTabs[next].dataset.medium, true);
+      }
+    });
   });
 
   document.querySelectorAll('[data-select-medium]').forEach((link) => {
     link.addEventListener('click', () => setMedium(link.dataset.selectMedium));
   });
 
-  document.querySelectorAll('.swatch').forEach((sw) => {
-    sw.addEventListener('click', () => {
-      labState.finish = sw.dataset.finish;
-      document.querySelectorAll('.swatch').forEach((s) => s.classList.toggle('is-active', s === sw));
-      if (finishVal) finishVal.textContent = FINISH_PALETTES[labState.finish].name;
-      renderProof();
+  const swatches = Array.from(document.querySelectorAll('.swatch'));
+
+  function setFinish(finishKey, focusSwatch = false) {
+    if (!FINISH_PALETTES[finishKey]) return;
+    labState.finish = finishKey;
+    swatches.forEach((s) => {
+      const active = s.dataset.finish === finishKey;
+      s.classList.toggle('is-active', active);
+      s.setAttribute('aria-checked', String(active));
+      s.setAttribute('tabindex', active ? '0' : '-1');
+      if (active && focusSwatch) s.focus();
+    });
+    if (finishVal) finishVal.textContent = FINISH_PALETTES[finishKey].name;
+    announce(`Surface finish changed to ${FINISH_PALETTES[finishKey].name}.`);
+    renderProof();
+  }
+
+  swatches.forEach((sw, idx) => {
+    sw.addEventListener('click', () => setFinish(sw.dataset.finish));
+    sw.addEventListener('keydown', (e) => {
+      let next = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (idx + 1) % swatches.length;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (idx - 1 + swatches.length) % swatches.length;
+      if (next !== null) {
+        e.preventDefault();
+        setFinish(swatches[next].dataset.finish, true);
+      }
     });
   });
 
-  document.querySelectorAll('.preset-chip').forEach((chip) => {
+  const presetChips = Array.from(document.querySelectorAll('.preset-chip'));
+  presetChips.forEach((chip) => {
     chip.addEventListener('click', () => {
-      document.querySelectorAll('.preset-chip').forEach((c) => c.classList.toggle('is-active', c === chip));
+      presetChips.forEach((c) => {
+        const active = c === chip;
+        c.classList.toggle('is-active', active);
+        c.setAttribute('aria-pressed', String(active));
+      });
       uploadStatus.textContent = `Loaded studio sample: ${chip.textContent}`;
       loadArtImage(chip.dataset.preset, chip.textContent);
     });
@@ -612,7 +723,10 @@
     if (!file || !file.type.startsWith('image/')) return;
     const reader = new FileReader();
     reader.onload = (e) => {
-      document.querySelectorAll('.preset-chip').forEach((c) => c.classList.remove('is-active'));
+      presetChips.forEach((c) => {
+        c.classList.remove('is-active');
+        c.setAttribute('aria-pressed', 'false');
+      });
       uploadStatus.textContent = `Loaded: ${file.name}`;
       loadArtImage(e.target.result, file.name);
       triggerFabricationPass();
@@ -645,6 +759,7 @@
 
   scaleInput?.addEventListener('input', () => {
     labState.scale = Number(scaleInput.value) / 100;
+    scaleInput.setAttribute('aria-valuetext', `${scaleInput.value} percent`);
     if (scaleVal) scaleVal.textContent = `${scaleInput.value}%`;
     renderProof();
   });
@@ -654,7 +769,7 @@
     proofBeam.classList.remove('is-running', 'is-uv');
     void proofBeam.offsetWidth;
     if (labState.medium === 'uv-print') proofBeam.classList.add('is-uv');
-    proofBeam.classList.add('is-running');
+    if (!prefersReducedMotion) proofBeam.classList.add('is-running');
 
     const statusText = {
       'fine-art': 'LAYING ARCHIVAL PIGMENT...',
@@ -668,7 +783,7 @@
 
     setTimeout(() => {
       if (stageStatus) stageStatus.textContent = 'PROOF READY';
-    }, 1350);
+    }, prefersReducedMotion ? 200 : 1350);
   }
 
   runPassBtn?.addEventListener('click', triggerFabricationPass);
@@ -683,7 +798,8 @@
     if (idea && !idea.value.trim()) {
       idea.value = `Previewed "${labState.artName}" with edition stamp "${labState.edition}" in the Apparition Proof Lab. Interested in pricing and turnaround.`;
     }
-    document.getElementById('commission')?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('commission')?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    svc?.focus({ preventScroll: true });
   });
 
   document.getElementById('quote-form')?.addEventListener('submit', (e) => {

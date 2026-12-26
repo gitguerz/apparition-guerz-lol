@@ -10,10 +10,13 @@
   <meta property="og:description" content="Fine Art Prints, UV Printing, Laser Engraving, and 3D Printing for artists and brands.">
   <meta property="og:image" content="images/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="styles.css?v=20261226a">
+  <link rel="stylesheet" href="styles.css?v=20261226b">
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <!-- Screen-reader polite status announcer -->
+  <div id="a11y-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <!-- Full-viewport Gaussian Splatter background field -->
   <canvas id="splat-canvas" class="splat-canvas" aria-hidden="true"></canvas>
@@ -22,21 +25,21 @@
   <div class="atmosphere-overlay" aria-hidden="true"></div>
 
   <!-- Studio Draft Bar -->
-  <aside class="draft-bar" aria-label="Concept build notice">
+  <aside class="draft-bar" aria-label="Studio status and 3D head tracking controls">
     <span>CONCEPT BUILD · APPARITION STUDIOS BY GUERZ</span>
     <div class="hud-controls">
-      <span class="hud-readout" id="motion-readout" aria-live="off">TRK X:0.00 Y:0.00 Z:0.00 · SPLAT:300</span>
-      <button type="button" class="hud-pill" id="cam-track-btn" aria-pressed="false" title="Enable local webcam head tracking for 3D parallax">
+      <span class="hud-readout" id="motion-readout" aria-hidden="true">TRK X:0.00 Y:0.00 Z:0.00 · SPLAT:300</span>
+      <button type="button" class="hud-pill" id="cam-track-btn" aria-pressed="false" aria-describedby="cam-privacy-note">
         <span class="hud-dot" aria-hidden="true"></span>
         <span id="cam-track-label">HEAD TRACK: OFF</span>
       </button>
+      <span id="cam-privacy-note" class="sr-only">Optional local webcam head tracking for 3D parallax. Runs entirely in your browser; no video or data is collected.</span>
     </div>
   </aside>
 
-  <!-- Floating Minimal Header -->
+  <!-- Floating Minimal Header (Typographic Wordmark Only — No Redundant Crest) -->
   <header class="site-header" id="site-header">
     <a class="brand" href="#top" aria-label="Apparition Studios home">
-      <img src="images/crest.png" alt="Apparition Studios crest" width="74" height="74">
       <span class="brand-text">
         <strong>APPARITION</strong>
         <small>STUDIOS</small>
@@ -51,7 +54,7 @@
       <a href="#process">Process</a>
     </nav>
 
-    <a class="btn btn-gold" href="#commission">Start a Project</a>
+    <a class="btn btn-gold header-cta" href="#commission">Start a Project</a>
   </header>
 
   <main id="main" tabindex="-1">
@@ -72,19 +75,19 @@
             <a class="btn btn-gold btn-lg" href="#proof-lab">Upload &amp; Preview Your Art</a>
             <a class="btn btn-ghost btn-lg" href="#disciplines">Explore Capabilities</a>
           </div>
-          <div class="hero-specs" aria-label="Core disciplines">
-            <span>01 / FINE ART PRINTS</span>
-            <span>02 / UV PRINTING</span>
-            <span>03 / LASER ENGRAVING</span>
-            <span>04 / 3D PRINTING</span>
-          </div>
+          <ul class="hero-specs" aria-label="Core disciplines">
+            <li>01 / FINE ART PRINTS</li>
+            <li>02 / UV PRINTING</li>
+            <li>03 / LASER ENGRAVING</li>
+            <li>04 / 3D PRINTING</li>
+          </ul>
         </div>
 
         <div class="hero-emblem-stage" id="hero-stage">
           <div class="emblem-orbit" id="emblem-orbit">
             <div class="emblem-ring ring-outer" aria-hidden="true"></div>
             <div class="emblem-ring ring-inner" aria-hidden="true"></div>
-            <img src="images/logo-full.png" alt="Apparition Studios official seal showing Fine Art Prints, Laser Engraving, 3D Printing, and UV Printing" class="hero-crest" width="420" height="420">
+            <img src="images/logo-full.png" alt="Apparition Studios official burnished gold seal showing Fine Art Prints, Laser Engraving, 3D Printing, and UV Printing" class="hero-crest" width="420" height="420">
             <div class="emblem-sheen" aria-hidden="true"></div>
           </div>
           <p class="stage-caption">300-SPLAT VOLUMETRIC FIELD · MOVE CURSOR OR ENABLE HEAD TRACK</p>
@@ -127,14 +130,24 @@
             <span class="plate-no">PLATE 01</span>
             <span class="spec-tag">ARCHIVAL PIGMENT</span>
           </div>
-          <h3>Fine Art Prints</h3>
+          <div class="discipline-head">
+            <span class="discipline-glyph" aria-hidden="true">
+              <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="6" width="26" height="24" rx="1"/>
+                <rect x="9" y="10" width="18" height="16"/>
+                <path d="M9 22l5-5 4 4 3-3 6 6"/>
+                <circle cx="14" cy="14" r="1.5"/>
+              </svg>
+            </span>
+            <h3>Fine Art Prints</h3>
+          </div>
           <p>Gallery-grade giclée editions on museum cotton rag and textured archival papers. Built for illustrators, painters, and visual artists who demand deep blacks and true tonal range.</p>
           <ul class="spec-list">
             <li><span>Stock</span><strong>310gsm Cotton Rag / Cold Press</strong></li>
             <li><span>Color</span><strong>Wide-Gamut Archival Pigment</strong></li>
             <li><span>Runs</span><strong>Single Proofs to Numbered Editions</strong></li>
           </ul>
-          <a class="card-link" href="#proof-lab" data-select-medium="fine-art">Preview on Fine Art Print →</a>
+          <a class="card-link" href="#proof-lab" data-select-medium="fine-art">Preview on Fine Art Print <span aria-hidden="true">→</span></a>
         </article>
 
         <article class="discipline-card" data-tilt>
@@ -142,14 +155,23 @@
             <span class="plate-no">PLATE 02</span>
             <span class="spec-tag">DIRECT-TO-SUBSTRATE</span>
           </div>
-          <h3>UV Printing</h3>
+          <div class="discipline-head">
+            <span class="discipline-glyph" aria-hidden="true">
+              <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 5c4.5 6 7 9.5 7 13a7 7 0 1 1-14 0c0-3.5 2.5-7 7-13Z"/>
+                <path d="M6 29h24"/>
+                <path d="M10 25h16"/>
+              </svg>
+            </span>
+            <h3>UV Printing</h3>
+          </div>
           <p>Instant-cured full-color ink, opaque white underbases, and raised tactile spot varnish printed directly onto acrylic, brushed metal, wood panels, glass, and custom brand objects.</p>
           <ul class="spec-list">
             <li><span>Surfaces</span><strong>Acrylic, Metal, Wood, Glass, Packaging</strong></li>
             <li><span>Finish</span><strong>Matte, Satin, Raised Spot Gloss</strong></li>
             <li><span>Durability</span><strong>UV-Cured Scratch &amp; Fade Resistant</strong></li>
           </ul>
-          <a class="card-link" href="#proof-lab" data-select-medium="uv-print">Preview on UV Substrate →</a>
+          <a class="card-link" href="#proof-lab" data-select-medium="uv-print">Preview on UV Substrate <span aria-hidden="true">→</span></a>
         </article>
 
         <article class="discipline-card" data-tilt>
@@ -157,14 +179,24 @@
             <span class="plate-no">PLATE 03</span>
             <span class="spec-tag">SUB-MILLIMETER ETCH</span>
           </div>
-          <h3>Laser Engraving</h3>
+          <div class="discipline-head">
+            <span class="discipline-glyph" aria-hidden="true">
+              <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M13 5h10v6l-5 5-5-5V5Z"/>
+                <path d="M18 16v12"/>
+                <path d="M11 28h14"/>
+                <path d="M14 23l-3-2m11 2 3-2m-11 5-2 2m10-2 2 2"/>
+              </svg>
+            </span>
+            <h3>Laser Engraving</h3>
+          </div>
           <p>Permanent vector-sharp engraving and precision cutting across slate, anodized aluminum, hardwood, leather, and brass. Ideal for signage, studio plaques, and bespoke artist editions.</p>
           <ul class="spec-list">
             <li><span>Materials</span><strong>Slate, Walnut, Brass, Anodized Metal</strong></li>
             <li><span>Precision</span><strong>Hairline Linework &amp; Deep Relief</strong></li>
             <li><span>Detail</span><strong>Permanent Burn — Zero Ink Peeling</strong></li>
           </ul>
-          <a class="card-link" href="#proof-lab" data-select-medium="laser">Preview Laser Engraving →</a>
+          <a class="card-link" href="#proof-lab" data-select-medium="laser">Preview Laser Engraving <span aria-hidden="true">→</span></a>
         </article>
 
         <article class="discipline-card" data-tilt>
@@ -172,14 +204,22 @@
             <span class="plate-no">PLATE 04</span>
             <span class="spec-tag">ADDITIVE SCULPTURE</span>
           </div>
-          <h3>3D Printing</h3>
+          <div class="discipline-head">
+            <span class="discipline-glyph" aria-hidden="true">
+              <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="18,5 30,12 30,25 18,32 6,25 6,12"/>
+                <path d="M18 5v14m0 0 12-7m-12 7L6 12m12 7v13"/>
+              </svg>
+            </span>
+            <h3>3D Printing</h3>
+          </div>
           <p>High-resolution resin sculptures, dimensional brand displays, prototypes, and custom display hardware — bringing flat logos and illustrations into physical relief.</p>
           <ul class="spec-list">
             <li><span>Processes</span><strong>High-Detail Resin &amp; Multi-Material FDM</strong></li>
             <li><span>Output</span><strong>Display Pieces, Reliefs, Prototypes</strong></li>
             <li><span>Finish</span><strong>Raw, Primed, or Metallic Studio Coat</strong></li>
           </ul>
-          <a class="card-link" href="#proof-lab" data-select-medium="print-3d">Preview 3D Relief →</a>
+          <a class="card-link" href="#proof-lab" data-select-medium="print-3d">Preview 3D Relief <span aria-hidden="true">→</span></a>
         </article>
       </div>
     </section>
@@ -196,21 +236,21 @@
         <!-- Left Controls Panel -->
         <div class="lab-controls">
           <div class="control-block">
-            <span class="control-label">1. Select Fabrication Medium</span>
-            <div class="medium-tabs" role="tablist" aria-label="Fabrication medium">
-              <button type="button" role="tab" class="medium-tab is-active" data-medium="fine-art" aria-selected="true">
+            <span class="control-label" id="medium-group-label">1. Select Fabrication Medium</span>
+            <div class="medium-tabs" role="tablist" aria-labelledby="medium-group-label">
+              <button type="button" role="tab" id="tab-fine-art" class="medium-tab is-active" data-medium="fine-art" aria-selected="true" aria-controls="proof-panel" tabindex="0">
                 <strong>Fine Art</strong>
                 <small>Framed Rag</small>
               </button>
-              <button type="button" role="tab" class="medium-tab" data-medium="uv-print" aria-selected="false">
+              <button type="button" role="tab" id="tab-uv-print" class="medium-tab" data-medium="uv-print" aria-selected="false" aria-controls="proof-panel" tabindex="-1">
                 <strong>UV Print</strong>
                 <small>Acrylic Slab</small>
               </button>
-              <button type="button" role="tab" class="medium-tab" data-medium="laser" aria-selected="false">
+              <button type="button" role="tab" id="tab-laser" class="medium-tab" data-medium="laser" aria-selected="false" aria-controls="proof-panel" tabindex="-1">
                 <strong>Laser</strong>
                 <small>Etched Slate</small>
               </button>
-              <button type="button" role="tab" class="medium-tab" data-medium="print-3d" aria-selected="false">
+              <button type="button" role="tab" id="tab-print-3d" class="medium-tab" data-medium="print-3d" aria-selected="false" aria-controls="proof-panel" tabindex="-1">
                 <strong>3D Print</strong>
                 <small>Bronze Relief</small>
               </button>
@@ -220,18 +260,18 @@
           <div class="control-block">
             <span class="control-label">2. Upload Your Design</span>
             <label class="dropzone" id="dropzone" for="art-upload">
-              <input type="file" id="art-upload" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+              <input type="file" id="art-upload" class="sr-only" accept="image/png,image/jpeg,image/webp,image/svg+xml">
               <span class="dropzone-icon" aria-hidden="true">↑</span>
-              <span class="dropzone-title" id="upload-status">Drop PNG, JPG, SVG or click to upload</span>
+              <span class="dropzone-title" id="upload-status" aria-live="polite">Drop PNG, JPG, SVG or click to upload</span>
               <span class="dropzone-sub">Processed 100% locally in your browser</span>
             </label>
 
-            <div class="preset-row" aria-label="Sample artwork presets">
+            <div class="preset-row" role="group" aria-label="Sample artwork presets">
               <span class="preset-label">Or test with studio art:</span>
-              <button type="button" class="preset-chip is-active" data-preset="images/crest.png">Apparition Crest</button>
-              <button type="button" class="preset-chip" data-preset="images/standin-fine-art.jpg">Botanical Print</button>
-              <button type="button" class="preset-chip" data-preset="images/standin-uv.jpg">UV Emblem</button>
-              <button type="button" class="preset-chip" data-preset="images/standin-laser.jpg">Filigree Plate</button>
+              <button type="button" class="preset-chip is-active" data-preset="images/crest.png" aria-pressed="true">Apparition Crest</button>
+              <button type="button" class="preset-chip" data-preset="images/standin-fine-art.jpg" aria-pressed="false">Botanical Print</button>
+              <button type="button" class="preset-chip" data-preset="images/standin-uv.jpg" aria-pressed="false">UV Emblem</button>
+              <button type="button" class="preset-chip" data-preset="images/standin-laser.jpg" aria-pressed="false">Filigree Plate</button>
             </div>
           </div>
 
@@ -244,20 +284,20 @@
             <div>
               <div class="slider-head">
                 <label class="control-label" for="art-scale">Artwork Scale</label>
-                <span class="mono-val" id="scale-val">76%</span>
+                <span class="mono-val" id="scale-val" aria-live="polite">76%</span>
               </div>
-              <input type="range" id="art-scale" min="35" max="105" value="76">
+              <input type="range" id="art-scale" min="35" max="105" value="76" aria-valuetext="76 percent">
             </div>
             <div>
               <div class="slider-head">
-                <label class="control-label">Surface / Finish</label>
+                <span class="control-label" id="finish-group-label">Surface / Finish</span>
                 <span class="mono-val" id="finish-val">OBSIDIAN</span>
               </div>
-              <div class="swatch-row" role="radiogroup" aria-label="Substrate finish">
-                <button type="button" class="swatch is-active" data-finish="obsidian" style="--sw:#14110e" title="Obsidian Matte" aria-label="Obsidian Matte"></button>
-                <button type="button" class="swatch" data-finish="parchment" style="--sw:#ebe2d2" title="Archival Cotton" aria-label="Archival Cotton"></button>
-                <button type="button" class="swatch" data-finish="walnut" style="--sw:#3d2719" title="Smoked Walnut" aria-label="Smoked Walnut"></button>
-                <button type="button" class="swatch" data-finish="brass" style="--sw:#8a622a" title="Burnished Brass" aria-label="Burnished Brass"></button>
+              <div class="swatch-row" role="radiogroup" aria-labelledby="finish-group-label">
+                <button type="button" role="radio" class="swatch is-active" data-finish="obsidian" style="--sw:#14110e" aria-checked="true" tabindex="0" aria-label="Obsidian Matte"></button>
+                <button type="button" role="radio" class="swatch" data-finish="parchment" style="--sw:#ebe2d2" aria-checked="false" tabindex="-1" aria-label="Archival Cotton"></button>
+                <button type="button" role="radio" class="swatch" data-finish="walnut" style="--sw:#3d2719" aria-checked="false" tabindex="-1" aria-label="Smoked Walnut"></button>
+                <button type="button" role="radio" class="swatch" data-finish="brass" style="--sw:#8a622a" aria-checked="false" tabindex="-1" aria-label="Burnished Brass"></button>
               </div>
             </div>
           </div>
@@ -269,19 +309,19 @@
         </div>
 
         <!-- Right Interactive 3D Preview Stage -->
-        <div class="lab-stage-wrap">
+        <div class="lab-stage-wrap" id="proof-panel" role="tabpanel" aria-labelledby="tab-fine-art">
           <div class="lab-stage-bar">
             <span class="mono-val" id="stage-spec">MEDIUM: FINE ART GICLÉE · 310GSM COTTON RAG</span>
-            <span class="mono-val" id="stage-status">READY</span>
+            <span class="mono-val" id="stage-status" role="status" aria-live="polite">READY</span>
           </div>
           <div class="lab-stage" id="lab-stage">
             <div class="proof-object" id="proof-object">
-              <canvas id="proof-canvas" width="760" height="920" aria-label="Interactive substrate preview of your uploaded artwork"></canvas>
+              <canvas id="proof-canvas" width="760" height="920" role="img" aria-label="Interactive substrate preview of your uploaded artwork"></canvas>
               <div class="proof-beam" id="proof-beam" aria-hidden="true"></div>
               <div class="proof-specular" id="proof-specular" aria-hidden="true"></div>
             </div>
           </div>
-          <p class="lab-footnote">Tilt responds to cursor &amp; motion tracking · Click <strong>Run Fabrication Pass</strong> to simulate printing, UV curing, or laser etching.</p>
+          <p class="lab-footnote">Tilt responds to cursor &amp; head tracking · Click <strong>Run Fabrication Pass</strong> to simulate printing, UV curing, or laser etching.</p>
         </div>
       </div>
     </section>
@@ -381,7 +421,7 @@
           <p class="eyebrow">04 — ABOUT THE STUDIO</p>
           <h2 id="about-heading">We take your work<br><span class="gold-text">as seriously</span><br>as you do.</h2>
           <div class="about-signoff">
-            <img src="images/crest.png" alt="" width="52" height="52">
+            <img src="images/crest.png" alt="" width="56" height="56">
             <div>
               <strong>Matt Truiano</strong>
               <span>FOUNDER · APPARITION STUDIOS, NY</span>
@@ -406,22 +446,22 @@
 
       <ol class="process-steps">
         <li>
-          <span class="step-num">01</span>
+          <span class="step-num" aria-hidden="true">01</span>
           <h3>Send Your Artwork or Brief</h3>
           <p>Share vector files (AI, SVG, EPS, PDF), 300+ DPI artwork, 3D models (STL/STEP), or a rough concept. Tell us the surface, scale, and quantity.</p>
         </li>
         <li>
-          <span class="step-num">02</span>
+          <span class="step-num" aria-hidden="true">02</span>
           <h3>Material &amp; Digital Proof</h3>
           <p>We map placement, substrate finish, white-ink or spot-gloss layers, and etch depth. Nothing hits the press or laser bed until you approve.</p>
         </li>
         <li>
-          <span class="step-num">03</span>
+          <span class="step-num" aria-hidden="true">03</span>
           <h3>In-House Fabrication</h3>
           <p>Printed, UV-cured, laser-engraved, or 3D-printed directly inside Apparition Studios with hand inspection on every piece.</p>
         </li>
         <li>
-          <span class="step-num">04</span>
+          <span class="step-num" aria-hidden="true">04</span>
           <h3>Archival Pack &amp; Dispatch</h3>
           <p>Protective flat-pack or cushioned studio packaging — ready for gallery walls, retail drops, studio merch tables, or client gifting.</p>
         </li>
@@ -434,9 +474,9 @@
         <div class="commission-info">
           <p class="eyebrow">06 — START A RUN</p>
           <h2 id="commission-heading">Bring your next<br><span class="gold-text">physical edition</span><br>to life.</h2>
-          <p class="section-sub">Tell us what you're fabricating. Submitting opens your email client pre-filled with your project specs — zero third-party tracking or stored data.</p>
+          <p class="section-sub" id="quote-form-note">Tell us what you're fabricating. Submitting opens your email client pre-filled with your project specs — zero third-party tracking or stored data.</p>
           <div class="studio-badge">
-            <img src="images/crest.png" alt="" width="64" height="64">
+            <img src="images/crest.png" alt="" width="58" height="58">
             <div>
               <strong>Apparition Studios</strong>
               <span>Founded by artist Matt Truiano</span>
@@ -445,7 +485,7 @@
           </div>
         </div>
 
-        <form id="quote-form" class="quote-form">
+        <form id="quote-form" class="quote-form" aria-describedby="quote-form-note">
           <div class="field-row">
             <div class="field">
               <label for="q-service">Fabrication Discipline</label>
@@ -486,9 +526,34 @@
     </div>
   </footer>
 
-  <!-- Hidden video for opt-in local webcam motion tracking -->
-  <video id="cam-video" playsinline muted hidden></video>
+  <!-- Accessible Opt-In 3D Head-Tracking Prompt -->
+  <aside
+    id="ht-prompt"
+    class="ht-prompt"
+    role="dialog"
+    aria-modal="false"
+    aria-labelledby="ht-prompt-title"
+    aria-describedby="ht-prompt-desc"
+    hidden
+  >
+    <div class="ht-prompt-head">
+      <span class="ht-prompt-badge">3D SPATIAL MODE</span>
+      <button type="button" class="ht-prompt-close" id="ht-prompt-close" aria-label="Dismiss 3D head tracking prompt">×</button>
+    </div>
+    <h2 id="ht-prompt-title">Want the full 3D experience?</h2>
+    <p id="ht-prompt-desc">
+      Enable live webcam head tracking to shift the 300-splat field and studio plates in real time as you move.
+      <strong>No video, images, or personal data are ever collected, recorded, or sent off your device</strong> — everything runs locally in your browser.
+    </p>
+    <div class="ht-prompt-actions">
+      <button type="button" class="btn btn-gold" id="ht-prompt-enable">Enable 3D Head Track</button>
+      <button type="button" class="btn btn-ghost" id="ht-prompt-decline">Not Now</button>
+    </div>
+  </aside>
 
-  <script src="js/studio.js?v=20261226a" defer></script>
+  <!-- Hidden video for opt-in local webcam motion tracking -->
+  <video id="cam-video" playsinline muted hidden aria-hidden="true"></video>
+
+  <script src="js/studio.js?v=20261226b" defer></script>
 </body>
 </html>
