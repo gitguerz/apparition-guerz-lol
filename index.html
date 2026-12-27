@@ -10,7 +10,7 @@
   <meta property="og:description" content="Fine Art Prints, UV Printing, Laser Engraving, and 3D Printing for artists and brands.">
   <meta property="og:image" content="images/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="styles.css?v=20261226b">
+  <link rel="stylesheet" href="styles.css?v=20261227b">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -25,16 +25,8 @@
   <div class="atmosphere-overlay" aria-hidden="true"></div>
 
   <!-- Studio Draft Bar -->
-  <aside class="draft-bar" aria-label="Studio status and 3D head tracking controls">
+  <aside class="draft-bar" aria-label="Studio status">
     <span>CONCEPT BUILD · APPARITION STUDIOS BY GUERZ</span>
-    <div class="hud-controls">
-      <span class="hud-readout" id="motion-readout" aria-hidden="true">TRK X:0.00 Y:0.00 Z:0.00 · SPLAT:300</span>
-      <button type="button" class="hud-pill" id="cam-track-btn" aria-pressed="false" aria-describedby="cam-privacy-note">
-        <span class="hud-dot" aria-hidden="true"></span>
-        <span id="cam-track-label">HEAD TRACK: OFF</span>
-      </button>
-      <span id="cam-privacy-note" class="sr-only">Optional local webcam head tracking for 3D parallax. Runs entirely in your browser; no video or data is collected.</span>
-    </div>
   </aside>
 
   <!-- Floating Minimal Header (Typographic Wordmark Only — No Redundant Crest) -->
@@ -90,7 +82,6 @@
             <img src="images/logo-full.png" alt="Apparition Studios official burnished gold seal showing Fine Art Prints, Laser Engraving, 3D Printing, and UV Printing" class="hero-crest" width="420" height="420">
             <div class="emblem-sheen" aria-hidden="true"></div>
           </div>
-          <p class="stage-caption">300-SPLAT VOLUMETRIC FIELD · MOVE CURSOR OR ENABLE HEAD TRACK</p>
         </div>
       </div>
 
@@ -321,7 +312,7 @@
               <div class="proof-specular" id="proof-specular" aria-hidden="true"></div>
             </div>
           </div>
-          <p class="lab-footnote">Tilt responds to cursor &amp; head tracking · Click <strong>Run Fabrication Pass</strong> to simulate printing, UV curing, or laser etching.</p>
+          <p class="lab-footnote">Tilt responds to cursor movement · Click <strong>Run Fabrication Pass</strong> to simulate printing, UV curing, or laser etching.</p>
         </div>
       </div>
     </section>
@@ -526,34 +517,6 @@
     </div>
   </footer>
 
-  <!-- Accessible Opt-In 3D Head-Tracking Prompt -->
-  <aside
-    id="ht-prompt"
-    class="ht-prompt"
-    role="dialog"
-    aria-modal="false"
-    aria-labelledby="ht-prompt-title"
-    aria-describedby="ht-prompt-desc"
-    hidden
-  >
-    <div class="ht-prompt-head">
-      <span class="ht-prompt-badge">3D SPATIAL MODE</span>
-      <button type="button" class="ht-prompt-close" id="ht-prompt-close" aria-label="Dismiss 3D head tracking prompt">×</button>
-    </div>
-    <h2 id="ht-prompt-title">Want the full 3D experience?</h2>
-    <p id="ht-prompt-desc">
-      Enable live webcam head tracking to shift the 300-splat field and studio plates in real time as you move.
-      <strong>No video, images, or personal data are ever collected, recorded, or sent off your device</strong> — everything runs locally in your browser.
-    </p>
-    <div class="ht-prompt-actions">
-      <button type="button" class="btn btn-gold" id="ht-prompt-enable">Enable 3D Head Track</button>
-      <button type="button" class="btn btn-ghost" id="ht-prompt-decline">Not Now</button>
-    </div>
-  </aside>
-
-  <!-- Hidden video for opt-in local webcam motion tracking -->
-  <video id="cam-video" playsinline muted hidden aria-hidden="true"></video>
-
-  <script src="js/studio.js?v=20261226b" defer></script>
+  <script src="js/studio.js?v=20261227b" defer></script>
 </body>
 </html>

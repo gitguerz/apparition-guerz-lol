@@ -1,7 +1,7 @@
 /* ==========================================================================
    APPARITION STUDIOS — Spatial Engine & WCAG Accessible Interactions
-   1. Volumetric 3D-Projected Anisotropic Gaussian Splatter Field (300 splats)
-   2. Real-Time Head-Tracking Camera (YCbCr Skin Centroid + Z-Depth) + Opt-In Prompt
+   1. Cursor & Device Orientation Parallax
+   2. Volumetric 3D-Projected Anisotropic Gaussian Splatter Field (300 splats)
    3. Non-Apparel Fabrication Proof Lab (Full WAI-ARIA Keyboard + Screen Reader Support)
    ========================================================================== */
 
@@ -20,29 +20,25 @@
   const motion = {
     targetX: 0,
     targetY: 0,
-    targetZ: 0,
     x: 0,
     y: 0,
-    z: 0,
     vx: 0,
     vy: 0,
     energy: 0,
-    headActive: false,
     scrollRatio: 0,
     uvAccent: 0
   };
 
-  const readoutEl = document.getElementById('motion-readout');
   const emblemOrbit = document.getElementById('emblem-orbit');
   const heroCopy = document.querySelector('.hero-copy');
   const proofObject = document.getElementById('proof-object');
   const proofSpecular = document.getElementById('proof-specular');
 
   /* ========================================================================
-     1. HEAD TRACKING (Local Webcam Centroid + Z-Scale) + OPT-IN PROMPT
+     1. CURSOR & ORIENTATION PARALLAX
      ======================================================================== */
   window.addEventListener('pointermove', (e) => {
-    if (motion.headActive || prefersReducedMotion) return;
+    if (prefersReducedMotion) return;
     const nx = (e.clientX / window.innerWidth) * 2 - 1;
     const ny = (e.clientY / window.innerHeight) * 2 - 1;
     motion.vx = (nx - motion.targetX) * 6;
@@ -53,7 +49,7 @@
   }, { passive: true });
 
   window.addEventListener('deviceorientation', (e) => {
-    if (motion.headActive || prefersReducedMotion || e.gamma == null || e.beta == null) return;
+    if (prefersReducedMotion || e.gamma == null || e.beta == null) return;
     motion.targetX = Math.max(-1, Math.min(1, e.gamma / 32));
     motion.targetY = Math.max(-1, Math.min(1, (e.beta - 45) / 32));
   }, { passive: true });
@@ -63,171 +59,6 @@
     motion.scrollRatio = window.scrollY / maxScroll;
   }, { passive: true });
 
-  const camBtn = document.getElementById('cam-track-btn');
-  const camLabel = document.getElementById('cam-track-label');
-  const camVideo = document.getElementById('cam-video');
-  const flowCanvas = document.createElement('canvas');
-  flowCanvas.width = 80;
-  flowCanvas.height = 60;
-  const flowCtx = flowCanvas.getContext('2d', { willReadFrequently: true });
-  let prevFrame = null;
-  let camStream = null;
-  let baseHeadSpan = 0;
-
-  async function startHeadTracking() {
-    if (motion.headActive) return true;
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      if (camLabel) camLabel.textContent = 'HEAD TRACK N/A';
-      announce('Webcam head tracking is not available on this browser.');
-      return false;
-    }
-    try {
-      if (camLabel) camLabel.textContent = 'CALIBRATING...';
-      camStream = await navigator.mediaDevices.getUserMedia({
-        video: { width: 160, height: 120, facingMode: 'user' },
-        audio: false
-      });
-      camVideo.srcObject = camStream;
-      await camVideo.play();
-      motion.headActive = true;
-      prevFrame = null;
-      baseHeadSpan = 0;
-      camBtn?.setAttribute('aria-pressed', 'true');
-      if (camLabel) camLabel.textContent = 'HEAD TRACK: LIVE';
-      announce('3D head tracking enabled locally. No video or data is collected.');
-      return true;
-    } catch {
-      if (camLabel) camLabel.textContent = 'CAM DENIED';
-      announce('Camera access was declined. Head tracking remains off.');
-      setTimeout(() => {
-        if (!motion.headActive && camLabel) camLabel.textContent = 'HEAD TRACK: OFF';
-      }, 2200);
-      return false;
-    }
-  }
-
-  function stopHeadTracking() {
-    motion.headActive = false;
-    motion.targetZ = 0;
-    prevFrame = null;
-    baseHeadSpan = 0;
-    if (camStream) {
-      camStream.getTracks().forEach((t) => t.stop());
-      camStream = null;
-    }
-    camVideo.srcObject = null;
-    camBtn?.setAttribute('aria-pressed', 'false');
-    if (camLabel) camLabel.textContent = 'HEAD TRACK: OFF';
-    announce('3D head tracking turned off.');
-  }
-
-  async function toggleHeadTracking() {
-    if (motion.headActive) {
-      stopHeadTracking();
-    } else {
-      await startHeadTracking();
-    }
-  }
-
-  camBtn?.addEventListener('click', toggleHeadTracking);
-
-  // Opt-in 3D Experience Prompt (Privacy-first, WCAG dialog compliant)
-  const htPrompt = document.getElementById('ht-prompt');
-  const htEnableBtn = document.getElementById('ht-prompt-enable');
-  const htDeclineBtn = document.getElementById('ht-prompt-decline');
-  const htCloseBtn = document.getElementById('ht-prompt-close');
-  const PROMPT_KEY = 'apparition_ht_prompt_dismissed';
-
-  function dismissPrompt(returnFocus) {
-    if (!htPrompt || htPrompt.hidden) return;
-    htPrompt.hidden = true;
-    try { sessionStorage.setItem(PROMPT_KEY, '1'); } catch {}
-    if (returnFocus) camBtn?.focus();
-  }
-
-  if (htPrompt && !prefersReducedMotion) {
-    let alreadyDismissed = false;
-    try { alreadyDismissed = sessionStorage.getItem(PROMPT_KEY) === '1'; } catch {}
-    if (!alreadyDismissed && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      setTimeout(() => {
-        if (!motion.headActive) {
-          htPrompt.hidden = false;
-        }
-      }, 950);
-    }
-  }
-
-  htEnableBtn?.addEventListener('click', async () => {
-    dismissPrompt(false);
-    await startHeadTracking();
-    camBtn?.focus();
-  });
-
-  htDeclineBtn?.addEventListener('click', () => dismissPrompt(false));
-  htCloseBtn?.addEventListener('click', () => dismissPrompt(false));
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && htPrompt && !htPrompt.hidden) {
-      dismissPrompt(false);
-    }
-  });
-
-  // Combines YCbCr skin-region centroid (works even when holding your head still)
-  // with frame-difference motion energy for zero-dependency local head tracking.
-  function sampleHeadTracking() {
-    if (!motion.headActive || camVideo.readyState < 2) return;
-    const w = flowCanvas.width;
-    const h = flowCanvas.height;
-    flowCtx.drawImage(camVideo, 0, 0, w, h);
-    const curr = flowCtx.getImageData(0, 0, w, h).data;
-
-    let skinX = 0, skinY = 0, skinCount = 0;
-    let minX = w, maxX = 0;
-    let diffEnergy = 0;
-
-    for (let y = 4; y < h - 6; y += 2) {
-      for (let x = 6; x < w - 6; x += 2) {
-        const i = (y * w + x) * 4;
-        const r = curr[i], g = curr[i + 1], b = curr[i + 2];
-
-        const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
-        const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
-        const yLum = 0.299 * r + 0.587 * g + 0.114 * b;
-
-        if (yLum > 42 && cb >= 77 && cb <= 129 && cr >= 131 && cr <= 176) {
-          const mx = 1 - x / w;
-          const my = y / h;
-          skinX += mx;
-          skinY += my;
-          skinCount++;
-          if (x < minX) minX = x;
-          if (x > maxX) maxX = x;
-        }
-
-        if (prevFrame) {
-          const d = Math.abs(r - prevFrame[i]) + Math.abs(g - prevFrame[i + 1]) + Math.abs(b - prevFrame[i + 2]);
-          if (d > 50) diffEnergy += d;
-        }
-      }
-    }
-
-    if (skinCount > 18) {
-      const cx = (skinX / skinCount) * 2 - 1;
-      const cy = (skinY / skinCount) * 2 - 1;
-      motion.targetX = motion.targetX * 0.62 + Math.max(-1, Math.min(1, cx * 1.65)) * 0.38;
-      motion.targetY = motion.targetY * 0.62 + Math.max(-1, Math.min(1, cy * 1.55)) * 0.38;
-
-      const span = Math.max(8, maxX - minX);
-      if (!baseHeadSpan) baseHeadSpan = span;
-      const zDelta = (span - baseHeadSpan) / baseHeadSpan;
-      motion.targetZ = motion.targetZ * 0.8 + Math.max(-0.8, Math.min(0.8, zDelta * 1.8)) * 0.2;
-    }
-
-    if (diffEnergy > 2400) {
-      motion.energy = Math.min(1, motion.energy + Math.min(0.42, diffEnergy / 70000));
-    }
-    prevFrame = new Uint8ClampedArray(curr);
-  }
 
   /* ========================================================================
      2. VOLUMETRIC 3D-PROJECTED GAUSSIAN SPLATTER FIELD
@@ -305,7 +136,7 @@
 
     const yaw = (prefersReducedMotion ? 0.35 : t * 0.48) + motion.x * 0.68 + motion.scrollRatio * 1.5;
     const pitch = motion.y * 0.52 + (prefersReducedMotion ? 0 : Math.sin(t * 0.65) * 0.07);
-    const camZ = 2.75 - motion.z * 0.55;
+    const camZ = 2.75;
     const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
     const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
 
@@ -356,31 +187,22 @@
   resizeSplatCanvas();
   window.addEventListener('resize', resizeSplatCanvas);
 
-  let frame = 0;
+  let lastAppliedX = null;
+  let lastAppliedY = null;
   function renderLoop(now) {
-    frame++;
     const t = now * 0.00042;
-
-    if (motion.headActive && frame % 2 === 0) {
-      sampleHeadTracking();
-    }
 
     motion.x += (motion.targetX - motion.x) * 0.085;
     motion.y += (motion.targetY - motion.y) * 0.085;
-    motion.z += (motion.targetZ - motion.z) * 0.07;
     motion.energy *= 0.935;
 
-    if (readoutEl && frame % 5 === 0) {
-      const modeTag = motion.headActive ? 'HEAD' : 'TRK';
-      readoutEl.textContent = `${modeTag} X:${motion.x.toFixed(2)} Y:${motion.y.toFixed(2)} Z:${motion.z.toFixed(2)} · SPLAT:${SPLAT_COUNT}`;
-    }
-
-    if (!prefersReducedMotion) {
+    if (!prefersReducedMotion && (lastAppliedX === null || Math.abs(motion.x - lastAppliedX) > 0.0005 || Math.abs(motion.y - lastAppliedY) > 0.0005)) {
+      lastAppliedX = motion.x;
+      lastAppliedY = motion.y;
       if (emblemOrbit) {
         const rotY = motion.x * 16;
         const rotX = -motion.y * 14;
-        const tz = motion.z * 28;
-        emblemOrbit.style.transform = `translate3d(${(motion.x * -14).toFixed(1)}px, ${(motion.y * -10).toFixed(1)}px, ${tz.toFixed(1)}px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+        emblemOrbit.style.transform = `translate3d(${(motion.x * -14).toFixed(1)}px, ${(motion.y * -10).toFixed(1)}px, 0) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
         emblemOrbit.style.setProperty('--mx', `${(50 + motion.x * 38).toFixed(1)}%`);
         emblemOrbit.style.setProperty('--my', `${(50 + motion.y * 38).toFixed(1)}%`);
       }
